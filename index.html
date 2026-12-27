@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MS_BUILD_ID=202612271153 -->
+<!-- MS_BUILD_ID=202612271235 -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Misty Swamp · Swampy Nag HD</title><link rel="preload" href="cover.png" as="image">
@@ -268,7 +268,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 
  // a browser can keep serving an old index.html for a while after an update: read the build stamp at the top of the copy on the server
  // (only the first few KB) and, if it is newer than this page, reload once from a fresh address
- (function(){const V=+'202612271153'.replace(/\D/g,'')||0;if(!V||!/^https?:$/.test(location.protocol))return;
+ (function(){const V=+'202612271235'.replace(/\D/g,'')||0;if(!V||!/^https?:$/.test(location.protocol))return;
   fetch(location.pathname.replace(/[^/]*$/,'')+'index.html?fresh='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-1023'}})
    .then(r=>(r.ok||r.status===206)?r.text():'').then(t=>{const m=String(t).slice(0,1024).match(/MS_BUILD_ID=(\d+)/);const S=m?+m[1]:0;if(!(S>V))return;
     let done='';try{done=sessionStorage.getItem('msw_upd')||''}catch(e){}if(done===String(S))return;try{sessionStorage.setItem('msw_upd',String(S))}catch(e){}
@@ -430,7 +430,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 <div id="joy"><div id="knob"></div></div>
 <canvas id="map" width="140" height="140"></canvas>
 <div id="load">Generating swamp…</div>
-<script src="vendor/three.min.js"></script><script src="astra.js"></script><script src="hd.js"></script><script src="landscape-hd.js"></script>
+<script src="vendor/three.min.js"></script><script src="astra.js"></script><script src="hd.js"></script><script src="landscape-hd.js"></script><script src="grass.js?v=wind1"></script><script src="water-hd.js?v=wind1"></script><script src="realm-wind.js?v=wind1"></script><script src="weather.js?v=wind1"></script>
 <script src="vendor/Sky.js"></script>
 <script src="vendor/Water.js"></script>
 <script src="vendor/CopyShader.js"></script>
@@ -4092,7 +4092,8 @@ vec3 wb0=modelMatrix[3].xyz;float isc=length(modelMatrix[1].xyz);
 #endif
 vec2 wd=uWA.zw;float wal=dot(wb0.xz,wd);float wph=wal*.055-uTime*.7;
 float wg=smoothstep(-.3,1.2,sin(wph)+.5*sin(wph*2.3+wb0.z*.03+1.7)+.35*sin(wph*.37+2.1));
-float ww=uWA.x+uWA.y*wg;float wsd=wb0.x*.37+wb0.z*.23;
+float pulse=smoothstep(-.22,.96,sin(dot(wb0.xz,vec2(.32,.145))-uTime*2.2));
+float ww=uWA.x+uWA.y*(wg*.78+pulse*.65);float wsd=wb0.x*.37+wb0.z*.23;
 float wsw=sin(uTime*uWB.z+wsd)*.6+sin(uTime*uWB.z*1.83+wsd*1.7)*.4;
 float wtw=WGT;
 transformed+=normal*(sin(uTime*uWF.y+wsd*3.+position.y*1.7+position.x*2.)*uWF.x*(.25+ww)*wtw);
@@ -4105,8 +4106,9 @@ mvPosition=instanceMatrix*mvPosition;
 float whk=clamp(position.y*uWB.y,0.,1.5);whk*=whk;
 float wb=(ww*(.75+.5*wsw)+.08*wsw)*uWB.x*whk;
 vec2 wdv=wd*wb+vec2(-wd.y,wd.x)*(sin(uTime*uWB.z*.71+wsd*2.3)*.3*wb);
-if(uWB.w>0.){float t2=uTime-.4;float ph2=wal*.055-t2*.7;float g2=smoothstep(-.3,1.2,sin(ph2)+.5*sin(ph2*2.3+wb0.z*.03+1.7)+.35*sin(ph2*.37+2.1));float s2=sin(t2*uWB.z*1.3+wsd+1.)*.6+sin(t2*uWB.z*2.4+wsd*1.7)*.4;wdv+=wd*((uWA.x+uWA.y*g2)*(.7+.6*s2)+.06*s2)*uWB.w*whk;}
+if(uWB.w>0.){float t2=uTime-.34;float ph2=wal*.055-t2*.7;float g2=smoothstep(-.3,1.2,sin(ph2)+.5*sin(ph2*2.3+wb0.z*.03+1.7)+.35*sin(ph2*.37+2.1));float s2=sin(t2*uWB.z*1.3+wsd+1.)*.6+sin(t2*uWB.z*2.4+wsd*1.7)*.4;wdv+=wd*((uWA.x+uWA.y*g2)*(.7+.6*s2)+.06*s2)*uWB.w*whk;}
 wdv+=wd*((ww*(.7+.5*wsw)+.1*wsw)*uWF.z+sin(uTime*uWF.w+wsd*2.+position.y*2.)*uWF.z*.35*(.2+ww))*wtw;
+wdv+=wd*(.22*pulse*uWB.x*whk);
 wdv*=isc;mvPosition.xz+=wdv;mvPosition.y+=HS*dot(wdv,wdv)*.5/(LEV);
 mvPosition.y+=uWG.x*(sin(uTime*1.1+wsd)*.6+sin(uTime*1.9+wsd*1.3)*.4)*(1.+(position.x+position.z)*.5);
 mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;`;
@@ -4195,7 +4197,7 @@ function setupPost(){SwampHD.release(composer);composer=null;bloomPass=null;fxaa
  if(!SET.bloom||!g.post||!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.FXAAShader)return;
  try{composer=new THREE.EffectComposer(R);composer.addPass(new THREE.RenderPass(S,cam));if(g.q==='ultra')SwampHD.contacts(composer,R);bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.38,.6,.88);{const ss=bloomPass.setSize;bloomPass.setSize=function(w,h){ss.call(this,w/2,h/2)}}composer.addPass(bloomPass);composer.addPass(new THREE.ShaderPass(OUT_SRGB));fxaaPass=new THREE.ShaderPass(THREE.FXAAShader);composer.addPass(fxaaPass);SwampHD.finish(composer)}catch(e){console.warn('post',e);composer=null;bloomPass=null;fxaaPass=null}}
 function lbFocus(){try{return heroPos}catch(e){return cam.position}}
-function renderFrame(){SwampHD.frame(S,cam,window.W3&&W3.on?3:L2.on?2:1,performance.now()*.001,resScale);Astra.draw(S,cam,window.W3&&W3.on?3:L2.on?2:1,projectiles,L2,P2L,waves,cigShots);lbPre(S,cam,lbFocus());try{if(composer)composer.render();else R.render(S,cam)}finally{lbPost()}}
+function renderFrame(){SwampHD.frame(S,cam,window.W3&&W3.on?3:L2.on?2:1,last,resScale);SwampWeather.draw(S,cam,window.W3&&W3.on?3:L2.on?2:1,last);Astra.draw(S,cam,window.W3&&W3.on?3:L2.on?2:1,projectiles,L2,P2L,waves,cigShots);lbPre(S,cam,lbFocus());try{if(composer)composer.render();else R.render(S,cam)}finally{lbPost()}}
 // one off-screen frame with these objects in view: shaders compiled, buffers and textures uploaded before anyone sees them
 let WARM_RT=null;function warmUp(obj){try{if(!WARM_RT)WARM_RT=new THREE.WebGLRenderTarget(256,256);WARM_RT.texture.encoding=composer?THREE.LinearEncoding:THREE.sRGBEncoding;
  const f=lbFocus(),c=new THREE.PerspectiveCamera(50,1,.5,400);c.layers.mask=cam.layers.mask;const had=obj.parent;obj.position.set(f.x,-600,f.z);if(!had)world.add(obj);obj.updateMatrixWorld(true);
@@ -4405,7 +4407,7 @@ function buildNow(){
  for(let i=0;i<22;i++){const [x,z]=rndIn(PLAY);if(!ok(x,z,WL+.8,1.0))continue;items.log.push([x,h(x,z)+.3,z,rnd()*6.28,.8+rnd()*.8])}
  for(let i=0;i<420;i++){const [x,z]=rndIn(PLAY+10);const y=h(x,z);if(y>WL-.3&&y<WL+1.1&&Math.hypot(x,z)>6)items.cattail.push([x,y,z,rnd()*6.28,.8+rnd()*.6])}
  // instanced draws
- KEEP.items(items,h);   // nothing grows on the church or right against its walls
+ KEEP.items(items,h);SwampWeather.trees(items,seed);   // nothing grows on the church or right against its walls
  const noCol=a=>a.map(it=>[it[0],it[1],it[2],it[3],it[4],undefined,it[6]]);
  inst(OAK.trunk,OAK.bark,noCol(items.oak));OAK.roots.forEach(g=>inst(g,OAK.bark,noCol(items.oak)));OAK.branches.forEach(g=>inst(g,OAK.bark,noCol(items.oak)));inst(OAK.canopy,leafOf(WP.oak),items.oak);
  inst(MAPLE.trunk,MAPLE.bark,noCol(items.maple));MAPLE.branches.forEach(g=>inst(g,MAPLE.bark,noCol(items.maple)));inst(MAPLE.canopy,leafOf(WP.maple),items.maple);
@@ -8666,7 +8668,7 @@ function loop(){requestAnimationFrame(loop);if(!hero)return;const t=clk.getElaps
   if(ch.opened){ch.t+=dt;ch.lid.rotation.x=-Math.min(1.9,ch.t*4);ch.glow.intensity=Math.max(0,2.5-ch.t*.8);if(ch.t<3.2){chestGlow.position.set(ch.x,heightAt(ch.x,ch.z)+1.4,ch.z);chestGlow.intensity=ch.glow.intensity}ch.icon.position.y=.6+Math.min(2.2,ch.t*2.5);ch.icon.rotation.y=t*2;if(ch.t>2.4){ch.icon.visible=false;ch.g.visible=false}}});
  if(toastT>0){toastT-=dt;if(toastT<=0)document.getElementById('toast').style.opacity=0}
  // water + waterfall
- if(water)water.material.uniforms.time.value=t*.5;else if(waterMesh){const nm=waterMesh.material.normalMap;nm.offset.set(t*.012,t*.009)}
+ if(water)water.material.uniforms.time.value=t*.76;else if(waterMesh){const nm=waterMesh.material.normalMap;nm.offset.set(t*.012,t*.009)}
  falls.forEach(f=>{f.tex.offset.y=-t*1.9;f.tex2.offset.y=-t*2.8;f.tex3.offset.y=-t*1.3;
   f.foam.forEach((m,k)=>{const k2=(t*.45+m.t)%1;f.foamI.userData.put(k,Math.cos(m.a+t*.25)*m.r*(.5+k2*.7),1.0+Math.sin(t*7+k)*.2,3+Math.sin(m.a+t*.25)*m.r*.6+k2*3,m.s,.75*(1-k2*.7))});f.foamI.userData.flush();
   f.mist.forEach((m,i)=>{const k=(t*.16+m.t)%1;f.mistI.userData.put(i,m.x+Math.sin(k*5+m.s)*2.5,1+k*f.H*.9,3+k*9,m.s*(1+k*5),.28*(1-k))});f.mistI.userData.flush();
