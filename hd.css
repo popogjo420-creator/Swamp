@@ -1,0 +1,75 @@
+/* Large art lives behind the HTML so every button stays keyboard accessible. */
+:root{--glass:rgba(7,17,34,.84);--glass2:#0c192d;--line:#f2bd5d99;--line2:#76d7d950;--mist:#b7e8e7;--gold:#e7b85b}
+#c{filter:saturate(1.065) contrast(1.02)}
+#load,#lobbyp,#tseq .tsbg,#tseq .tspanel{
+ background:linear-gradient(90deg,#020b1bdb,#06142c8c 35%,transparent 68%),url(cover.png) 60% center/cover no-repeat #041329;
+}
+#load{animation:none;font:600 18px var(--body);text-shadow:0 2px 5px #000}
+#load::before{content:'MISTY SWAMP';font:normal clamp(48px,10vw,108px)/1 var(--display);color:#ffe7a0;letter-spacing:.04em;animation:none;white-space:nowrap;text-shadow:0 5px #693f29,0 10px 35px #020712}
+#tseq .tsbg{inset:0;animation:none;opacity:1}
+#tseq .tspanel .s,#tseq .tspanel .b{filter:drop-shadow(0 6px 12px #020818)}
+#tseq .tsnew{justify-content:flex-start;padding-left:8vw}
+#tseq .tslogo{font:normal clamp(66px,min(16vw,24vh),184px)/.9 var(--display);text-transform:uppercase;color:#ffdf8d;text-shadow:0 .04em #85402c,0 .075em #331d2a,0 12px 36px #050714;-webkit-text-stroke:0;animation:none}
+#tseq .tslogo small{display:block;font:800 clamp(13px,1.4vw,22px) system-ui;letter-spacing:.34em;text-shadow:0 3px 8px #000;color:#87f5e1;margin-bottom:18px}
+#tseq .tspress{font:700 16px var(--body);letter-spacing:.14em;text-shadow:0 2px 7px #000;text-transform:uppercase}
+#lobbyp{justify-content:flex-start;padding:2vh 0 2vh max(6vw,18px);backdrop-filter:none;z-index:45}
+#lobbyp .qbox{width:min(410px,43vw)!important;max-height:96dvh;background:transparent!important;border:0!important;box-shadow:none!important;padding:8px;text-align:left;border-radius:0}
+#lobbyp .vista{margin:0;padding:8px 0 28px;text-align:center;background:none;font:800 13px system-ui;letter-spacing:.32em;color:#a6fbec;text-shadow:0 2px 5px #041021}
+#lobbyp h2{font:normal clamp(53px,6.8vw,99px)/.98 var(--display);margin:12px 0 18px;letter-spacing:.02em;color:#ffe599;text-shadow:0 .044em #894129,0 .075em #2b1521,0 8px 36px #0b1428}
+#lobbyp .vista div{display:flex;gap:10px;align-items:center;justify-content:center;color:#ffe6a4;font-size:11px}
+#lobbyp .vista div:before,#lobbyp .vista div:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,#e8b665)}
+#lobbyp .vista div:after{transform:rotate(180deg)}
+#lobbyp p:empty{display:none}
+#lobbyp .dr{margin:0;display:block}
+#lobbyp button,#lobbyp #lobbycode{padding:13px 16px!important;font:700 18px var(--body)!important;background:#08152beb!important;color:#f4faff;border:1px solid #85d3d89e;border-radius:10px;box-shadow:0 5px 14px #04072159}
+#lobbyp #lobbycreate{display:flex;align-items:center;justify-content:space-between;width:100%;background:linear-gradient(115deg,#b5ffe8,#66dddc)!important;color:#031729;border:1px solid #d3fff8;font-size:21px!important}
+#lobbyp #lobbycreate span{font-size:24px}
+#lobbyp #lobbycode{min-width:0;letter-spacing:.01em}
+#lobbyp #lobbycode::placeholder{color:#a1b9c8;font-weight:500}
+#lobbyp #lobbyjoin{min-width:84px;color:#98f4de}
+#lobbyp #lobbysolo{width:100%;border-color:#ffdb8885;color:#ffe8b2}
+#lobbyp p{margin:12px 0}
+#lobbyp #lobbyerr{background:#06132ce0;padding:10px;color:#ffe3a1;border-radius:8px}
+#lobbyp button:hover{filter:brightness(1.18);transform:translateY(-1px)}
+#lobbyp button:disabled{opacity:.65;cursor:wait}
+#lobbyp button:focus-visible,#lobbyp input:focus-visible{outline:2px solid #ffe8ad;outline-offset:2px}
+#ui,#idcard,#bossbar,#hint,#setp .sbox,#mpbox{background:linear-gradient(125deg,#071728ed,#100e27db);border:1px solid #87e9ed47;box-shadow:0 5px 15px #01051242,inset 0 1px #e0fffb0d}
+#players #mpinv{background:#082139ee;border-color:#68deca99;color:#baffed;padding:6px 10px}
+#players .pl{border-radius:7px}
+#map{border:2px solid #f9d891;box-shadow:0 0 0 3px #061526,0 4px 14px #05192ccc}
+#hint{font-size:14px;border-radius:12px;line-height:1.35;max-width:min(980px,94vw);padding:7px 14px}
+#bossbar{border-radius:14px}
+@media(min-width:901px) and (max-width:1299px){#bossbar{width:calc(100vw - 535px);left:calc(50% + 87px)}}
+@media(max-width:760px),(max-aspect-ratio:1/1){
+ #lobbyp{background-image:linear-gradient(0deg,#030d21fa 2%,#030d219c 48%,#03112610 89%),url(cover.png);background-position:73% center;align-items:flex-end;justify-content:center;padding:0 14px max(3vh,env(safe-area-inset-bottom))}
+ #lobbyp .qbox{width:min(410px,100%)!important}
+ #lobbyp .vista{padding-bottom:18px}
+ #lobbyp h2{font-size:clamp(50px,12vw,73px)}
+ #tseq .tsnew{padding:0;justify-content:center}
+}
+@media(max-height:510px){
+ #lobbyp{align-items:center;justify-content:flex-start;padding:0 10px 0 4vw}
+ #lobbyp .qbox{width:min(370px,55vw)!important}
+ #lobbyp h2{font-size:40px;margin:5px 0 8px}
+ #lobbyp .vista{padding:0 0 10px}
+ #lobbyp button,#lobbyp #lobbycode{padding:6px 12px!important;font-size:16px!important}
+ #lobbyp p{margin:7px 0}
+}
+@media(prefers-reduced-motion:reduce){#tseq *{animation:none!important}#tseq .tsold,#tseq .shard{display:none}#tseq .tsnew{opacity:1;transform:none;filter:none}}
+#lobbyp #lobbycreate{flex-direction:row;justify-content:center;gap:14px}
+#lobbyp #lobbycreate span{font:500 23px/1 system-ui}
+#tseq .tspanel .s{color:#9cffe4}
+#tseq .tslogo small{-webkit-text-stroke:0}
+#tseq .tsbg{background-position:60% center}
+#tseq .tspress{background:#040d2080;padding:8px 0}
+#tseq .tspanel{background-position:center}
+@media(max-width:700px){#tseq .tsbg{background-position:65% center}}
+@media(min-width:901px){
+ body:has(#w3duel:not([style*="display: none"])) #hint{left:auto;right:16px;transform:none;width:min(780px,calc(100vw - 382px));font-size:13px}
+ #toast{top:calc(162px + env(safe-area-inset-top,0px));font-size:clamp(16px,1.6vw,23px);max-width:68vw}
+}
+@media(max-width:900px){
+ #hud{top:calc(8px + env(safe-area-inset-top,0px))}
+ #bossbar{top:calc(148px + env(safe-area-inset-top,0px));max-width:76vw}
+ #toast{top:calc(215px + env(safe-area-inset-top,0px));font-size:17px}
+}

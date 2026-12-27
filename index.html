@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- MS_BUILD_ID=202610231128 -->
+<!-- MS_BUILD_ID=202612270631 -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Swampy Nag</title>
+<title>Misty Swamp · Swampy Nag HD</title><link rel="preload" href="cover.png" as="image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bangers&family=Shrikhand&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* ===== Misty Swamp UI: dark swamp glass, royal gold trim, Bangers headlines, Alegreya Sans body ===== */
@@ -201,12 +201,25 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 #lives b,#p2lives b{font:800 18px system-ui,sans-serif;color:#ffd23a;margin-left:2px;text-shadow:0 1px 2px #000}
 #p2lives{display:flex;gap:2px;align-items:center;height:17px;margin:1px 0}#p2lives .hd{width:16px;height:16px;border-width:1.5px}#p2lives b{font-size:14px}
 #livesout{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:40;display:none;padding:12px 22px;border-radius:14px;background:rgba(20,6,6,.86);border:2px solid #ff5a3a;color:#fff;font:800 20px system-ui,-apple-system,'Segoe UI',Arial,sans-serif;letter-spacing:.04em;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
-</style></head><body>
+</style><style>#c{filter:saturate(1.14) contrast(1.045)}.qbox{border-color:#77e8de!important;background:linear-gradient(155deg,#112c37f7,#130f27f7)!important;box-shadow:0 16px 64px #05041bd9,inset 0 0 30px #31798933!important}</style><style>
+#lobbyp{background:radial-gradient(ellipse at 50% 35%,#13215369,#030817df);backdrop-filter:blur(6px)}
+#lobbyp .qbox{overflow:auto;max-height:94dvh;padding:0 22px 12px;border-radius:22px;text-align:center}
+#lobbyp .vista{background:center/cover url(vista.svg);margin:0 -22px;padding:72px 0 16px;color:#8ef4ed;font:800 11px system-ui;letter-spacing:.32em;text-shadow:0 2px 5px #06081c}
+#lobbyp h2{font:normal clamp(32px,10vw,56px)/1.05 var(--display);letter-spacing:.035em;color:#ffda82;margin:4px 0 7px;text-shadow:0 3px #824637,0 5px 8px #000}
+#lobbyp p{font:500 16px var(--body);color:#dee9ff}
+#lobbyp button{border-color:#5eb8ba77}
+#lobbyp #lobbycreate{background:linear-gradient(115deg,#a5fff0,#67cddd);color:#08293a;border:none}
+#lobbycreate small{color:#134959}
+#lobbysolo{padding:10px 30px}
+@media(max-width:1220px){#ui #seed{display:none}#ui{left:calc(50% + 86px)}#ui button{padding:7px}}
+@media(max-width:900px){#ui{left:50%;top:auto;bottom:5px;max-width:98vw;overflow-x:auto}#hint{display:none!important}#ui button{padding:5px}}
+@media(max-height:520px){#lobbyp .vista{padding-top:10px}#lobbyp h2{font-size:34px}}
+</style><link rel="icon" href="vista.svg"></head><body>
 <div id="tseq" aria-label="Swampy Nag"><div class="tsbg"></div>
 <div class="tsold"><div class="tsoldin"></div></div>
 <div class="tsflash"></div><div class="tsring r1"></div><div class="tsring r2"></div>
-<div class="tsnew"><div class="tslogo">Swampy<br>Nag</div></div>
-<div class="tspress">Press any button</div></div>
+<div class="tsnew"><div class="tslogo"><small>SWAMPY NAG</small>Misty<br>Swamp</div></div>
+<div class="tspress">Press any button to enter</div></div>
 <style>
 #tseq{position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#070d0b;cursor:pointer;user-select:none;-webkit-user-select:none;transition:opacity .55s ease}
 #tseq.out{opacity:0;pointer-events:none}
@@ -246,23 +259,23 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 @keyframes tsPress{from{opacity:.35;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){#tseq .tslogo,#tseq .tsbg{animation-iteration-count:1}}
 </style>
-<script>/* Misty Swamp: multiplayer on Cloudflare.
-   The game talks to Claude's multiplayer room (window.claude). On claude.ai that object exists and this file does nothing.
-   Anywhere else (your Cloudflare worker) this file provides the same object and carries it over a WebSocket to the worker's
-   /ws/<lobby code> address, using the worker's messages: hello / join / leave / p (presence). */
+<link rel="stylesheet" href="hd.css"><script>/* Misty Swamp: multiplayer on Cloudflare.
+   The browser connects directly to the existing Cloudflare lobby. */
+
+
 (function(){
  // extra game files (the player-two figure, World 3's boss) sit next to index.html: relative paths work on GitHub Pages (/Swamp/...) and on Cloudflare
- if(window.claude&&window.claude.use)return;
+
  // a browser can keep serving an old index.html for a while after an update: read the build stamp at the top of the copy on the server
  // (only the first few KB) and, if it is newer than this page, reload once from a fresh address
- (function(){const V=+'202610231128'.replace(/\D/g,'')||0;if(!V||!/^https?:$/.test(location.protocol))return;
+ (function(){const V=+'202612270631'.replace(/\D/g,'')||0;if(!V||!/^https?:$/.test(location.protocol))return;
   fetch(location.pathname.replace(/[^/]*$/,'')+'index.html?fresh='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-1023'}})
    .then(r=>(r.ok||r.status===206)?r.text():'').then(t=>{const m=String(t).slice(0,1024).match(/MS_BUILD_ID=(\d+)/);const S=m?+m[1]:0;if(!(S>V))return;
     let done='';try{done=sessionStorage.getItem('msw_upd')||''}catch(e){}if(done===String(S))return;try{sessionStorage.setItem('msw_upd',String(S))}catch(e){}
     const u=new URL(location.href);u.searchParams.set('v',String(S));location.replace(u.toString())}).catch(()=>{})})();
  // where the lobby server (worker.js on Cloudflare) lives. Served by the worker itself: this same site. Anywhere else (GitHub Pages): RELAY.
  const clean=h=>String(h||'').trim().replace(/^wss?:\/\/|^https?:\/\//,'').replace(/\/.*$/,'');
- let RELAY=clean('swamp.popogjo420.workers.dev'.replace(/^\/\*MS_RELAY\*\/$/,''));
+ let RELAY='';
  // no address built in: a relay.txt file next to index.html can name it (one line, e.g. swamp.yourname.workers.dev)
  async function resolveRelay(){if(RELAY||!STATIC_HOST)return RELAY;try{const r=await fetch('relay.txt',{cache:'no-store'});if(r.ok){const t=clean((await r.text()).split(/\s/)[0]);if(/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?$/i.test(t))RELAY=t}}catch(e){}return RELAY}
  const STATIC_HOST=/(^|\.)github\.io$|(^|\.)pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)&&!/:8790$/.test(location.host);
@@ -273,7 +286,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 
  function open(code){
   const C={code,ws:null,up:false,hello:false,closed:false,tries:0,peers:new Map(),mine:undefined,left:[],onP:[],onC:[],tm:0,ping:0,flushT:0,firstDone:null,firstFail:null};
-  const url=()=>(location.protocol==='https:'?'wss://':'ws://')+(RELAY||location.host)+'/ws/'+encodeURIComponent(code)+'?peer='+me;
+  const url=()=>((RELAY||location.protocol==='https:')?'wss://':'ws://')+(RELAY||location.host)+'/ws/'+encodeURIComponent(code)+'?peer='+me;
   const list=()=>{const a=[{peer:me,kind:'viewer',isMe:true,sameTab:true,presence:C.mine}];C.peers.forEach((d,p)=>a.push({peer:p,kind:'viewer',isMe:false,sameTab:false,presence:d}));return a};
   const flush=()=>{C.flushT=0;if(!C.onP.length)return;const ch={peers:list(),left:C.left.splice(0)};C.onP.forEach(f=>{try{f(ch)}catch(e){console.error(e)}})};
   const soon=()=>{if(!C.flushT)C.flushT=setTimeout(flush,12)};   // many messages in a burst arrive as one update
@@ -319,9 +332,9 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
   window.addEventListener('pagehide',()=>{try{C.ws&&C.ws.close(1000)}catch(e){}});
   return first;
  }
- const perm={state:async()=>'granted',request:async l=>{const o={};(l||[]).forEach(k=>o[k]='granted');return o}};
- const room={join:code=>open(String(code||'').toLowerCase())};
- window.claude={use:async name=>{if(name==='permissions')return perm;if(name==='room')return room;throw new Error('not available here: '+name)},cloudflare:true};
+ window.SwampLobby=Object.freeze({join:code=>open(String(code||'').trim().toLowerCase())});
+
+
 })();
 </script>
 <script>
@@ -336,7 +349,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
  tri.forEach(function(q,i){var pts=q.map(function(k){return cut[k][0]+'% '+cut[k][1]+'%'}).join(',');var dx=((i%3)-1)*18+(i*7%11-5),rot=(i%2?1:-1)*(25+i*9);
   sh+='<div class="shard" style="clip-path:polygon('+pts+');-webkit-clip-path:polygon('+pts+');--dx:'+dx+'vw;--rot:'+rot+'deg;animation-delay:'+(3.05+(i%4)*.04)+'s">'+whole.replace(/animation-delay:[0-9.]+s/g,'animation-delay:0s')+'</div>'});
  root.insertAdjacentHTML('beforeend','');var holder=document.createElement('div');holder.innerHTML=sh;while(holder.firstChild)root.insertBefore(holder.firstChild,root.querySelector('.tsflash'));
- function done(){if(!T.on)return;if(performance.now()-T.t0<4300)return;T.on=false;root.classList.add('out');setTimeout(function(){root.remove();if(T.after){var f=T.after;T.after=null;f()}},600)}
+ function done(){if(!T.on)return;if(performance.now()-T.t0<550)return;T.on=false;root.classList.add('out');setTimeout(function(){root.remove();if(T.after){var f=T.after;T.after=null;f()}},600)}
  addEventListener('keydown',function(e){if(!T.on)return;e.stopImmediatePropagation();e.preventDefault();done()},true);
  addEventListener('keyup',function(e){if(T.on||performance.now()-T.t0<9e9&&root.isConnected){e.stopImmediatePropagation()}},true);
  root.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault();done()});
@@ -372,8 +385,10 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 <div id="wheelp" hidden><div id="wheel"><div id="wsec"></div><div id="wlines"></div><div id="wcenter"><div id="wname"></div><div id="wdesc"></div></div></div><div id="whint">Aim with the stick, mouse or arrow keys · release or click to pick · Esc cancels</div></div>
 <div id="npcp"><div id="npcbox" role="dialog" aria-label="Tiki Tama"><div class="face">🦝</div><div style="flex:1;min-width:0"><h2>TIKI TAMA</h2><p id="npc-t"></p><div id="npc-b"></div></div></div></div>
 <div id="pausep"><div class="pbox"><div class="big">PAUSED</div><div class="cn">Anyone in the game can resume it</div><button id="resume" type="button">▶ Resume</button></div></div>
-<div id="lobbyp"><div class="qbox" style="width:min(460px,100%)"><h2>LOBBY</h2><p>Create a lobby and send the code to your friend, or type the code they sent you. You both need the same code to see each other.</p><div class="dr"><button id="lobbycreate" type="button">Create lobby<small>get a new code to share</small></button></div><div style="display:flex;gap:8px;margin-top:12px"><input id="lobbycode" maxlength="48" autocomplete="off" placeholder="lobby code" style="flex:1;min-width:0;font:600 16px var(--body);padding:10px;border-radius:10px;background:var(--glass2);color:var(--cream);border:1px solid var(--line)"><button id="lobbyjoin" type="button" class="sm">Join</button></div><p id="lobbyerr" class="note"></p><p><button id="lobbysolo" type="button" class="sm">Play solo</button></p></div></div>
-<div id="mpp"><div id="mpbox" role="dialog" aria-label="Players"><div class="sh"><h2>PLAYERS</h2><button id="mpclose" type="button">✕ Close</button></div><div class="row"><label for="mpname">Your name</label><div class="ctl"><input id="mpname" maxlength="18" autocomplete="off"><button id="mpsave" type="button" class="sm">Save</button></div></div><p id="mplobby" class="note"></p><div id="mplist"></div><p class="note">Friends you share this game with (signed in) spawn into your swamp as Stinkza. Player one, the host, stays Stinksheet’O Brown. The first one in hosts the enemies.</p></div></div>
+<div id="lobbyp" role="dialog" aria-label="Misty Swamp lobby"><div class="qbox" style="width:min(460px,100%)">
+<div class="vista"><span>SWAMPY NAG</span><h2>MISTY SWAMP</h2><div>✦ &nbsp; THE ABYSS &nbsp; ✦</div></div>
+<p></p><div class="dr"><button id="lobbycreate" type="button">Create lobby <span aria-hidden="true">→</span></button></div><div style="display:flex;gap:8px;margin-top:12px"><input id="lobbycode" maxlength="512" autocomplete="off" placeholder="Lobby code or invite link" aria-label="Lobby code or invite link" style="flex:1;min-width:0;font:600 16px var(--body);padding:10px;border-radius:10px;background:var(--glass2);color:var(--cream);border:1px solid var(--line)"><button id="lobbyjoin" type="button" class="sm">Join</button></div><p id="lobbyerr" role="status" class="note"></p><p><button id="lobbysolo" type="button" class="sm">Play solo</button></p></div></div>
+<div id="mpp"><div id="mpbox" role="dialog" aria-label="Players"><div class="sh"><h2>PLAYERS</h2><button id="mpclose" type="button">✕ Close</button></div><div class="row"><label for="mpname">Your name</label><div class="ctl"><input id="mpname" maxlength="18" autocomplete="off"><button id="mpsave" type="button" class="sm">Save</button></div></div><p id="mplobby" class="note"></p><div id="mplist"></div><p class="note">Use Copy invite to share your lobby. The first player to join hosts the enemies.</p></div></div>
 <div id="fade"></div><div id="l2hud"><span id="l2time">5:00</span><span id="l2kills">0 kills</span><span id="l2parts">Mech 0/5</span></div><div id="stompp"><div class="lb">STOMP — JUMP WHEN IT FILLS</div><div class="bar"><div id="stompf"></div></div></div>
 <div id="p2"><img id="p2img" alt=""><div class="p2c"><div id="p2n">Player 2</div><div id="p2lives"></div><div id="p2lv">LV 1</div><div class="bar"><div id="p2hpf"></div></div><div id="p2hpt">HP</div></div></div><div id="cdown"></div>
 <div id="q2p"><div class="qbox"><h2>THE BELLY LORD IS DOWN</h2><p id="q2t"></p><button id="q2ok" type="button">Got it</button></div></div>
@@ -389,7 +404,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
   <p class="note">Click a slot, then press any keyboard key, mouse button or controller button to bind it. A button already used elsewhere moves to the new action. Left stick always runs and right stick always looks. Esc always opens this menu.</p>
   <div class="tw"><table id="binds"></table></div>
   <h3>Graphics</h3>
-  <div class="row"><label for="s-q">Quality preset</label><div class="ctl"><select id="s-q"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></div></div>
+  <div class="row"><label for="s-q">Quality preset</label><div class="ctl"><select id="s-q"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High HD</option><option value="ultra">Ultra HD · supersampling</option></select></div></div>
   <div class="row"><label for="s-refl">Water reflections</label><div class="ctl"><input id="s-refl" type="checkbox"></div></div>
   <div class="row"><label for="s-bloom">Bloom glow + anti-aliasing</label><div class="ctl"><input id="s-bloom" type="checkbox"></div></div>
   <div class="row"><label for="s-exp">Brightness</label><div class="ctl"><input id="s-exp" type="range" min="0.4" max="1.6" step="0.05"><span class="val" id="s-expv"></span></div></div>
@@ -407,7 +422,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
   <div class="row"><label for="s-hints">Show control hints at the bottom</label><div class="ctl"><input id="s-hints" type="checkbox"></div></div>
   <div class="row"><label for="s-map">Show minimap</label><div class="ctl"><input id="s-map" type="checkbox"></div></div>
   <div class="row"><label for="s-music">Music volume</label><div class="ctl"><input id="s-music" type="range" min="0" max="1" step="0.05"><span class="val" id="s-musicv"></span></div></div>
-  <div class="row"><label for="s-skip2">Testing</label><div class="ctl"><button id="s-skip2" type="button" class="sm">Skip to world 2</button> <button id="s-skip3" type="button" class="sm">Skip to world 3</button> <button id="s-skip4" type="button" class="sm">Skip to the tower</button> <button id="s-skip3d" type="button" class="sm">Skip to Nagrock's death</button></div></div>
+  <div class="row"><label for="s-skip2">Testing</label><div class="ctl"><button id="s-skip2" type="button" class="sm">Skip to world 2</button> <button id="s-skip3" type="button" class="sm">Skip to world 3</button>  <button id="s-skip3d" type="button" class="sm">Skip to Nagrock's death</button></div></div>
   <div class="sf"><button id="setreset" type="button">↺ Reset to defaults</button><span class="note" style="margin:0">Settings are saved on this device.</span></div>
  </div>
 </div>
@@ -415,17 +430,17 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 <div id="joy"><div id="knob"></div></div>
 <canvas id="map" width="140" height="140"></canvas>
 <div id="load">Generating swamp…</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Sky.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Water.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="vendor/three.min.js"></script><script src="astra.js"></script><script src="hd.js"></script><script src="landscape-hd.js"></script>
+<script src="vendor/Sky.js"></script>
+<script src="vendor/Water.js"></script>
+<script src="vendor/CopyShader.js"></script>
+<script src="vendor/LuminosityHighPassShader.js"></script>
+<script src="vendor/FXAAShader.js"></script>
+<script src="vendor/EffectComposer.js"></script>
+<script src="vendor/RenderPass.js"></script>
+<script src="vendor/ShaderPass.js"></script>
+<script src="vendor/UnrealBloomPass.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
 <script>
 /* ====================== LIGHT BUDGET ======================
    three.js keeps one shader per material for each number of point lights in view, and the first time that number
@@ -1487,7 +1502,7 @@ function worldReleaseNow(){const old=WREL.q.splice(0);if(!old.length)return;let 
   UBER.q=UBER.q.filter(it=>it&&it.root&&!dead.has(it.root));if(UBER.job&&dead.has(UBER.job.root))UBER.job=null;for(let i=OPTQ.length-1;i>=0;i--)if(!OPTQ[i]||dead.has(OPTQ[i]))OPTQ.splice(i,1);
   G.forEach(g=>{if(U.G.has(g))return;try{g.dispose();ng++}catch(e){}});T.forEach(t=>{if(relTexOK(t))try{t.dispose();nt++}catch(e){}})}catch(e){console.warn('world release',e)}
  // past World 1 its song is not needed (it is decoded again from the page if a new swamp is ever built): 48 MB of sound
- try{if(!MUSIC.want&&!MUSIC.on&&!MUSIC.src&&(L2.on||(window.W3&&W3.on)||(window.W4&&W4.on))){MUSIC.buf=null;MUSIC.dec=null}}catch(e){}
+ try{if(!MUSIC.want&&!MUSIC.on&&!MUSIC.src&&(L2.on||(window.W3&&W3.on))){MUSIC.buf=null;MUSIC.dec=null}}catch(e){}
  // World 2's two running songs are not played in the realm (the boss song is): decoded again if a tower floor wants them
  try{if(window.W3&&W3.on&&M2.mode!=='run')['dkc','sea'].forEach(k=>{if(!(M2.cur&&M2.cur.k===k)&&M2.wantK!==k){delete M2.bufs[k];delete M2.dec[k]}})}catch(e){}
  WREL.geo+=ng;WREL.tex+=nt;WREL.runs++}
@@ -2095,14 +2110,14 @@ const MSC=(()=>{
    else{const a=CHAR_ASSETS[k];load[k]=Promise.all([img(a.c),img(a.n)]).then(([c,n])=>({hdr:a.hdr,ab:b64(a.bin),img:c,nimg:n,cache:{}}))}}
   return load[k]}
  // player two stands as tall as the stock character, so cameras, tags and hits line up
- let H0=0,P2FAIL=false;const P2K=.85;
- function baseHeight(cg){if(H0)return H0;const s=cg.scale.clone();cg.scale.set(1,1,1);cg.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(cg);cg.scale.copy(s);cg.updateMatrixWorld(true);H0=Math.max(1,b.max.y-b.min.y);return H0}
+ let P2FAIL=false;
+ function baseHeight(cg){return cg.userData.standingHeight}
  // the first figure uploads its three big textures one per frame and compiles off-screen, so nobody's game hitches when a player joins
  function prime(A,C){if(A.cache.primed)return A.cache.primed;const m=C.mesh.material,tx=[m.map,m.normalMap,m.roughnessMap].filter(Boolean);
   return A.cache.primed=new Promise(res=>{let i=0;const step=()=>{if(i<tx.length){try{R.initTexture(tx[i])}catch(e){}i++;setTimeout(step,30)}else{try{warmUp(C.group)}catch(e){}C.group.position.set(0,0,0);res()}};setTimeout(step,0)})}
  function attach(holder,cg){const U=holder.userData;if(U.rc||U.rcLoading||U.rcFail)return U.rc||null;U.rcLoading=true;
   const asRedCap=()=>assets('chibi').then(A=>({C:createChibi(THREE,Object.assign({},A,{height:baseHeight(cg)})),kind:'chibi'}));
-  const asP2=()=>assets('p2').then(A=>{const C=createP2(THREE,Object.assign({},A,{height:baseHeight(cg)*P2K}));C.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.layers.set(0)}});return prime(A,C).then(()=>({C,kind:'p2'}))});
+  const asP2=()=>assets('p2').then(A=>{const C=createP2(THREE,Object.assign({},A,{height:baseHeight(cg)/(A.hdr.pmx[1]-A.hdr.pmn[1])}));C.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.layers.set(0)}});return prime(A,C).then(()=>({C,kind:'p2'}))});
   (P2FAIL?asRedCap():asP2().catch(e=>{console.warn('player two figure unavailable, using Red Cap',e);P2FAIL=true;return asRedCap()}))
    .then(r=>{const wrap=new THREE.Group();wrap.add(r.C.group);r.C.group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.layers.set(0)}});holder.add(wrap);U.rc={C:r.C,wrap,kind:r.kind};U.rcLoading=false;if(holder===hero&&typeof portrait==='function')setTimeout(portrait,80)})
    .catch(e=>{console.error('player two could not load',e);U.rcFail=true;U.rcLoading=false});return null}
@@ -2118,7 +2133,7 @@ const MSC=(()=>{
   wind.set(Math.sin(t*.4)*.5+.3,0,Math.cos(t*.33)*.3);
   {const h=Math.max(1e-3,dt||0);let v=0,yr=0;if(U.mpx!==undefined){v=Math.hypot(holder.position.x-U.mpx,holder.position.z-U.mpz)/h;if(v>80)v=U.mv||0;let dy=holder.rotation.y-U.myaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));yr=dy/h}
    U.mpx=holder.position.x;U.mpz=holder.position.z;U.myaw=holder.rotation.y;U.mv=(U.mv||0)+(v-(U.mv||0))*(1-Math.exp(-h*10));U.myr=(U.myr||0)+(yr-(U.myr||0))*(1-Math.exp(-h*10))}   // measured, so it is right for the local figure and for remote players alike
-  const st={speed:mode===2?1:mode===1?.5:mode===3?.35:0,air:mode===4?1:0,wind,inPlace:false,vel:U.mv,yawR:U.myr,height:baseHeight(cg)*(cg.scale.x||1)*(M.kind==='p2'?P2K:1)};
+  const st={speed:mode===2?1:mode===1?.5:mode===3?.35:0,air:mode===4?1:0,wind,inPlace:false,vel:U.mv,yawR:U.myr,height:baseHeight(cg)*(cg.scale.x||1)};
   if(pt&&M.kind==='p2'){st.point=!!pt.point;st.aim=pt.aim||null;st.kick=pt.kick||0}
   M.C.update(t,dt,st)}
  // where the laser leaves: the tip of the pointing finger (null while the figure is not on screen)
@@ -3569,6 +3584,12 @@ function assemble(){
  RIG.L=mk(-1);RIG.R=mk(1);
  const mkLeg=(side)=>{const hp=new THREE.Group();hp.position.set(side*.32,1.1,0);G.add(hp);const l=lg.clone();l.scale.x=side;hp.add(l);return hp};
  RIG.legL=mkLeg(-1);RIG.legR=mkLeg(1);
+ // Measure the neutral body before accessories, animation or scene transforms.
+ // Cutscenes and remote players use this same local reference at every level.
+ AFROM.updateMatrixWorld(true);RIG.legL.updateMatrixWorld(true);
+ const crownY=new THREE.Box3().setFromObject(AFROM).max.y;
+ const soleY=new THREE.Box3().setFromObject(RIG.legL).min.y;
+ G.userData.standingHeight=crownY-soleY;
  details();boombox();launcher();afroPick();cane();akRifle();gangsterHat();
  const n0=G.children.length;dogDetails();DOGG=new THREE.Group();const moved=G.children.slice(n0);moved.forEach(c=>{G.remove(c);c.position.x-=DOG[0];c.position.z-=DOG[2];DOGG.add(c)});
  moved.forEach(c=>{if(c!==DOGM&&!DOGLEGS.includes(c)){DOGG.remove(c);DOGM.add(c)}});
@@ -4018,29 +4039,29 @@ const T={name:'Swampy Nag',sky:[0x5f7f6e,0xc4d4c2],fog:0xa9bba9,fogD:[55,210],su
 // ====================== scene ======================
 const cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;
-// GPU check: the Claude desktop app sometimes draws WebGL in software. Say so, and go easy on it.
+// Software WebGL starts on the lightweight rendering preset.
 const GPU={name:'?',soft:false};try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');GPU.name=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):(gl.getParameter(gl.RENDERER)||'?');GPU.soft=/swiftshader|llvmpipe|software|basic render|mesa offscreen/i.test(GPU.name)}catch(e){}
 let resScale=1,resT=0,resN=0,resSaid=false;   // dynamic resolution: keeps every setting on, shrinks the render size when frames run long
 
 R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.85;
 const S=new THREE.Scene();const cam=new THREE.PerspectiveCamera(55,1,0.1,900);cam.layers.enable(1);
 S.add(cam);
-const sun=new THREE.DirectionalLight(0xfff0d6,2.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00035;
+const sun=new THREE.DirectionalLight(0xffdea4,2.65);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00035;
 Object.assign(sun.shadow.camera,{left:-58,right:58,top:58,bottom:-58,near:1,far:420});sun.shadow.normalBias=.06;sun.shadow.radius=3;S.add(sun);S.add(sun.target);
-const hemi=new THREE.HemisphereLight(0xc4d8cc,0x22301e,.95);S.add(hemi);
+const hemi=new THREE.HemisphereLight(0xb0e6ff,0x302044,1.08);S.add(hemi);
 const chestGlow=new THREE.PointLight(0xffd070,0,7);S.add(chestGlow);   // one shared light that visits whichever chest is opening
-S.fog=new THREE.FogExp2(0xb9c6b8,.0048);
+S.fog=new THREE.FogExp2(0x80bcb8,.0054);
 const world=new THREE.Group();S.add(world);
 // ====================== RENDER PIPELINE: physical sky + image-based light, reflective water, bloom, quality presets ======================
 let sky=null,pmrem=null,envRT=null,water=null,waterMesh=null,composer=null,bloomPass=null,fxaaPass=null,sunGlare=null,lastGfx='';
 const SUN_DIR=new THREE.Vector3(.5,.35,.6).normalize();const TEX={};
 let autoLevel=GPU.soft?'low':matchMedia('(hover:hover)').matches?'high':'medium',pfT=0,pfN=0,pfWarm=0;if(GPU.soft)resScale=.7;
 function GFX(){const q=(SET.quality==='auto'||!SET.quality)?autoLevel:SET.quality;
- return q==='low'?{q,pr:Math.min(devicePixelRatio,1),refl:0,shadow:1024,post:false}:q==='medium'?{q,pr:Math.min(devicePixelRatio,1),refl:320,shadow:2048,post:true}:q==='ultra'?{q,pr:Math.min(devicePixelRatio,2),refl:1024,shadow:4096,post:true}:{q,pr:Math.min(devicePixelRatio,1.5),refl:512,shadow:2048,post:true}}
+ return q==='low'?{q,pr:Math.min(devicePixelRatio,1),refl:0,shadow:1024,post:false}:q==='medium'?{q,pr:Math.min(devicePixelRatio,1),refl:320,shadow:2048,post:true}:q==='ultra'?{q,pr:Math.min(Math.max(1.35,devicePixelRatio),2,Math.sqrt(9400000/(innerWidth*innerHeight))),refl:1024,shadow:4096,post:true}:{q,pr:Math.min(devicePixelRatio,1.5),refl:512,shadow:2048,post:true}}
 function perfTick(dt){if(pfWarm<4){pfWarm+=dt;return}pfT+=dt;pfN++;if(pfN<45)return;const avg=pfT/pfN;pfT=0;pfN=0;
- if(avg>.024&&resScale>.6){resScale=Math.max(.6,resScale-.1);rs();if(!resSaid){resSaid=true;toast('Dynamic resolution on: keeping your settings, drawing a little smaller to stay smooth')}return}
+ if(SET.quality==='ultra'){if(resScale!==1){resScale=1;rs()}return}const minScale=SET.quality==='high'?.85:.6;if(avg>.024&&resScale>minScale){resScale=Math.max(minScale,resScale-.1);rs();resSaid=true;return}
  if(avg<.013&&resScale<1){resScale=Math.min(1,resScale+.05);rs();return}
- if(avg>.033&&resScale<=.6&&SET.quality==='auto'&&autoLevel!=='low'){autoLevel=autoLevel==='high'?'medium':'low';lastGfx='';applyGfx();toast('Smoothing things out: graphics set to '+autoLevel+' (you can change it in Settings)');pfWarm=0}}
+ if(avg>.033&&resScale<=.6&&SET.quality==='auto'&&autoLevel!=='low'){autoLevel=autoLevel==='high'?'medium':'low';lastGfx='';applyGfx();pfWarm=0}}
 function buildBaseTextures(){
  const S0=512,n1=TK.noise(101),n2=TK.noise(202);
  const hf=TK.field(S0,(u,v)=>{const a=TK.fbm(n1,u*6,v*6,5,6),b=TK.fbm(n2,u*14+3,v*14,4,14);return a*.65+b*.35});
@@ -4135,7 +4156,7 @@ function buildWorldTextures(){
  // ---- dirt path ----
  {const S0=256,n1=TK.noise(341),n2=TK.noise(342);TEX.dirt=TK.tex(TK.colorCanvas(S0,(u,v)=>{const a=TK.fbm(n1,u*6,v*6,4,6),b=TK.fbm(n2,u*40,v*40,2,40);return TK.mix([92,74,50],[150,124,88],clamp(a*.7+b*.4,0,1))}),12,2)}
  // ---- foliage cards: greyscale detail (tinted per tree) + cut-out masks ----
- const pair=(draw)=>{const c=TK.canvas(256),m=TK.canvas(256);draw(c.getContext('2d'),false);draw(m.getContext('2d'),true);const t=TK.tex(c),ta=TK.tex(m,1,1,true);t.wrapS=t.wrapT=ta.wrapS=ta.wrapT=THREE.ClampToEdgeWrapping;return[t,ta]};
+ const pair=(draw)=>{const side=GPU.soft?256:512,c=TK.canvas(side),m=TK.canvas(side);for(const b of [c,m])b.getContext("2d").scale(side/256,side/256);draw(c.getContext('2d'),false);draw(m.getContext('2d'),true);const t=TK.tex(c),ta=TK.tex(m,1,1,true);t.wrapS=t.wrapT=ta.wrapS=ta.wrapT=THREE.ClampToEdgeWrapping;return[t,ta]};
  const leaf=(g,mask,w0,h0,cnt,seed)=>{const r=TK.rng(seed);g.fillStyle=mask?'#000':'#8a8a8a';g.fillRect(0,0,256,256);
   for(let i=0;i<cnt;i++){const cx=128+(r()-.5)*152,cy=128+(r()-.5)*152,a=r()*6.283,w=w0*(.7+r()*.6),h=h0*(.7+r()*.6),li=52+r()*38;
    g.save();g.translate(cx,cy);g.rotate(a);g.beginPath();g.moveTo(-w,0);g.quadraticCurveTo(-w*.35,-h,w*.7,-h*.25);g.quadraticCurveTo(w*.95,-h*.05,w,0);g.quadraticCurveTo(w*.95,h*.05,w*.7,h*.25);g.quadraticCurveTo(-w*.35,h,-w,0);g.closePath();
@@ -4153,7 +4174,7 @@ function buildWorldTextures(){
   for(let i=0;i<42;i++){const x=r()*256,len=120+r()*130,wob=(r()-.5)*40;g.strokeStyle=mask?'#fff':'hsl(0,0%,'+(55+r()*35)+'%)';g.lineWidth=1.5+r()*2;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+wob,len*.4,x-wob,len*.7,x+wob*.5,len);g.stroke()}});
 }
 function setupSky(dir){SUN_DIR.copy(dir);
- if(THREE.Sky){try{if(!sky){sky=new THREE.Sky();sky.scale.setScalar(820);S.add(sky)}const u=sky.material.uniforms;u.turbidity.value=11;u.rayleigh.value=1.7;u.mieCoefficient.value=.006;u.mieDirectionalG.value=.86;u.sunPosition.value.copy(dir);
+ if(THREE.Sky){try{if(!sky){sky=new THREE.Sky();sky.scale.setScalar(820);S.add(sky)}const u=sky.material.uniforms;u.turbidity.value=6;u.rayleigh.value=2.4;u.mieCoefficient.value=.006;u.mieDirectionalG.value=.86;u.sunPosition.value.copy(dir);
   if(!pmrem)pmrem=new THREE.PMREMGenerator(R);if(envRT)envRT.dispose();envRT=pmrem.fromScene(sky);S.environment=envRT.texture}catch(e){console.warn('sky',e);S.background=new THREE.Color(0x9fb5a8)}}
  else S.background=new THREE.Color(0x9fb5a8);
  if(!sunGlare){sunGlare=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glare,transparent:true,opacity:.9,depthWrite:false,fog:false,blending:THREE.AdditiveBlending}));sunGlare.scale.set(230,230,1);S.add(sunGlare)}
@@ -4162,28 +4183,32 @@ function setupSky(dir){SUN_DIR.copy(dir);
 function setupWater(){const g=GFX();
  if(water){S.remove(water);try{water.material.dispose()}catch(e){}water=null}if(waterMesh){S.remove(waterMesh);waterMesh=null}
  const geo=new THREE.PlaneGeometry(SIZE*1.3,SIZE*1.3);
- if(SET.reflect&&g.refl>0&&THREE.Water){try{water=new THREE.Water(geo,{textureWidth:g.refl,textureHeight:g.refl,waterNormals:TEX.waterN,sunDirection:SUN_DIR.clone(),sunColor:0xfff2d2,waterColor:0x173a2c,distortionScale:3.2,fog:true,alpha:.92});
+ if(SET.reflect&&g.refl>0&&THREE.Water){try{water=new THREE.Water(geo,{textureWidth:g.refl,textureHeight:g.refl,waterNormals:TEX.waterN,sunDirection:SUN_DIR.clone(),sunColor:0xfff2d2,waterColor:0x083e48,distortionScale:3.2,fog:true,alpha:.92});
   water.rotation.x=-Math.PI/2;water.position.y=WL;water.material.transparent=true;water.material.uniforms.size.value=9;{const ob=water.onBeforeRender;water.onBeforeRender=function(){if(frame&1)ob.apply(this,arguments)}}S.add(water);return}catch(e){console.warn('water',e);water=null}}
- waterMesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x24513f,roughness:.14,metalness:.05,transparent:true,opacity:.84,normalMap:TEX.waterN,normalScale:new THREE.Vector2(.55,.55),envMapIntensity:1.2}));
+ waterMesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x13515a,roughness:.14,metalness:.05,transparent:true,opacity:.84,normalMap:TEX.waterN,normalScale:new THREE.Vector2(.55,.55),envMapIntensity:1.2}));
  waterMesh.material.normalMap=TEX.waterN.clone();waterMesh.material.normalMap.needsUpdate=true;waterMesh.material.normalMap.repeat.set(40,40);
  waterMesh.rotation.x=-Math.PI/2;waterMesh.position.y=WL;S.add(waterMesh)}
 // linear light -> screen (sRGB). Without it the bloom chain shows raw linear values, which reads as a much darker picture than Glow-off
 const OUT_SRGB={uniforms:{tDiffuse:{value:null}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
  fragmentShader:'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 t=texture2D(tDiffuse,vUv);vec3 c=max(t.rgb,vec3(0.0));vec3 hi=pow(c,vec3(1.0/2.4))*1.055-0.055;vec3 lo=c*12.92;gl_FragColor=vec4(mix(hi,lo,step(c,vec3(0.0031308))),t.a);}'};
-function setupPost(){composer=null;bloomPass=null;fxaaPass=null;const g=GFX();
+function setupPost(){SwampHD.release(composer);composer=null;bloomPass=null;fxaaPass=null;const g=GFX();
  if(!SET.bloom||!g.post||!THREE.EffectComposer||!THREE.UnrealBloomPass||!THREE.FXAAShader)return;
- try{composer=new THREE.EffectComposer(R);composer.addPass(new THREE.RenderPass(S,cam));bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.38,.6,.88);{const ss=bloomPass.setSize;bloomPass.setSize=function(w,h){ss.call(this,w/2,h/2)}}composer.addPass(bloomPass);composer.addPass(new THREE.ShaderPass(OUT_SRGB));fxaaPass=new THREE.ShaderPass(THREE.FXAAShader);composer.addPass(fxaaPass)}catch(e){console.warn('post',e);composer=null;bloomPass=null;fxaaPass=null}}
+ try{composer=new THREE.EffectComposer(R);composer.addPass(new THREE.RenderPass(S,cam));if(g.q==='ultra')SwampHD.contacts(composer,R);bloomPass=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.38,.6,.88);{const ss=bloomPass.setSize;bloomPass.setSize=function(w,h){ss.call(this,w/2,h/2)}}composer.addPass(bloomPass);composer.addPass(new THREE.ShaderPass(OUT_SRGB));fxaaPass=new THREE.ShaderPass(THREE.FXAAShader);composer.addPass(fxaaPass);SwampHD.finish(composer)}catch(e){console.warn('post',e);composer=null;bloomPass=null;fxaaPass=null}}
 function lbFocus(){try{return heroPos}catch(e){return cam.position}}
-function renderFrame(){lbPre(S,cam,lbFocus());try{if(composer)composer.render();else R.render(S,cam)}finally{lbPost()}}
+function renderFrame(){SwampHD.frame(S,cam,window.W3&&W3.on?3:L2.on?2:1,performance.now()*.001,resScale);Astra.draw(S,cam,window.W3&&W3.on?3:L2.on?2:1,projectiles,L2,P2L,waves,cigShots);lbPre(S,cam,lbFocus());try{if(composer)composer.render();else R.render(S,cam)}finally{lbPost()}}
 // one off-screen frame with these objects in view: shaders compiled, buffers and textures uploaded before anyone sees them
 let WARM_RT=null;function warmUp(obj){try{if(!WARM_RT)WARM_RT=new THREE.WebGLRenderTarget(256,256);WARM_RT.texture.encoding=composer?THREE.LinearEncoding:THREE.sRGBEncoding;
  const f=lbFocus(),c=new THREE.PerspectiveCamera(50,1,.5,400);c.layers.mask=cam.layers.mask;const had=obj.parent;obj.position.set(f.x,-600,f.z);if(!had)world.add(obj);obj.updateMatrixWorld(true);
  const bb=new THREE.Box3().setFromObject(obj),ctr=bb.getCenter(new THREE.Vector3()),sz=Math.max(4,bb.getSize(new THREE.Vector3()).length());c.position.copy(ctr).add(new THREE.Vector3(0,sz*.3,sz*1.1));c.lookAt(ctr);c.far=sz*5;c.updateProjectionMatrix();
  const prev=R.getRenderTarget();lbPre(S,c,f);try{R.setRenderTarget(WARM_RT);R.render(S,c)}finally{R.setRenderTarget(prev);lbPost()}if(!had)world.remove(obj)}catch(e){console.warn('warmUp',e)}}
-function applyGfx(){const g=GFX();const key=JSON.stringify([g.q,SET.reflect,SET.bloom,SET.exposure,SET.fogD]);if(key===lastGfx)return;lastGfx=key;
- R.toneMappingExposure=SET.exposure*((L2.on&&L2.expK)||1);if(S.fog&&S.fog.isFogExp2)S.fog.density=((L2.on&&L2.fogK)||.0048)*SET.fogD;
+function applyGfx(){const g=GFX();
+ R.toneMappingExposure=SET.exposure*((L2.on&&L2.expK)||1);
+ if(S.fog&&S.fog.isFogExp2)S.fog.density=((L2.on&&L2.fogK)||.0054)*SET.fogD;
+ SwampHD.textures(TEX,g.q);
+ const key=JSON.stringify([g.q,SET.reflect,SET.bloom]);if(key===lastGfx)return;lastGfx=key;
+
  sun.shadow.mapSize.set(g.shadow,g.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
- setupWater();setupPost();rs()}
+ if(!L2.on)setupWater();setupPost();rs()}
 const SIZE=360,SEG=320,HALF=SIZE/2,PLAY=150,WL=-1;
 let seed=parseInt(location.hash.slice(1))||983688311,rnd,heightAt=()=>0;
 const FLAT=(c)=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
@@ -4236,7 +4261,7 @@ function playerAttack(t){if(!charApi||deadT>0)return;const w=charApi.weapon();co
   const AP=A.tgt||A.p;if(AP){const dx=AP.x-p.x,dz=AP.z-p.z,d=Math.hypot(dx,dz)||.01,T=Math.max(.05,d/H);vx=dx/d*H;vz=dz/d*H;vy=(AP.y-p.y)/T+.5*14*T}   // lob it so it actually lands on them, no homing
   else if(gogo||flyY>heightAt(heroPos.x,heroPos.z)+1){vy=-4}   // giant/flying: angle the free shot down toward the ground
   {const pj=kbmMelon({m,vx,vy,vz,life:3});projectiles.push(pj);mpFx('ml',[r2f(p.x),r2f(p.y),r2f(p.z),r2f(vx),r2f(vy),r2f(vz),r2f(pj.c||0),0])}return}
- charApi.punch(t);if(w!=='boombox')mpFx('pun',0);
+ charApi.punch(t);Astra.cut(hero.position,aimYaw,w);if(w!=='boombox')mpFx('pun',0);
  if(w==='boombox'){const p=new THREE.Vector3(0,0,.6);charApi.BB.localToWorld(p);const gy=heightAt(heroPos.x,heroPos.z);const wy=A.tgt?A.tgt.y:A.p?A.p.y+1.4:Math.max(gy,hero.position.y)+1.6+(gogo?1.2:0);const sx=heroPos.x+fx*1.2,sz=heroPos.z+fz*1.2;const g=soundWave();g.position.set(sx,wy,sz);g.rotation.y=aimYaw;world.add(g);waves.push({g,x:sx,y:wy,z:sz,fx,fz,d:0,hit:new Set()});mpFx('wv',[r2f(sx),r2f(wy),r2f(sz),r2f(fx),r2f(fz)]);return}
  enemies.forEach(e=>{if(e.hp<=0)return;const dx=e.x-heroPos.x,dz=e.z-heroPos.z,d=Math.hypot(dx,dz);if(d>(gogo?7:4))return;if(d>1.2&&(dx*fx+dz*fz)/d<.35)return;damageEnemy(e,5*PWR()*(L2.on?L2.fistMul:1),t)});
  bombs.forEach(b=>{if(!bombAlive(b))return;const dx=b.x-heroPos.x,dz=b.z-heroPos.z,d=Math.hypot(dx,dz);if(d>(gogo?7:4))return;if(d>1.2&&(dx*fx+dz*fz)/d<.35)return;damageBomb(b,5*PWR()*(L2.on?L2.fistMul:1),t)});
@@ -4249,7 +4274,7 @@ function soundWave(){const g=new THREE.Group();
  const notes=['♪','♫','♩','♬'];for(let k=0;k<5;k++){const sp=noteSprite(notes[k%4],'#'+RAINBOW[(k*2)%7].toString(16).padStart(6,'0'));sp.userData.k=k;g.add(sp)}return g}
 function melonBall(){const g=new THREE.Group();const s=new THREE.Mesh(new THREE.SphereGeometry(.42,12,10),new THREE.MeshPhongMaterial({color:0x2f8f3a,shininess:50}));g.add(s);for(let k=0;k<6;k++){const st=new THREE.Mesh(new THREE.TorusGeometry(.42,.05,5,24,Math.PI*.9),FLAT(0x1c5a22));st.rotation.y=k/6*Math.PI*2;st.rotation.x=Math.PI/2;st.rotation.z=1.7;g.add(st)}return g}
 function flashOn(o,t){const f=o.flash;if(!(f>-1e8))return false;if(o.fl0===undefined||f>o.fl0+.3)o.fl0=f;return t-o.fl0<.1}
-function damageEnemy(e,dmg,t){if(MPFX.ghost)return;dmg=Math.round(dmg);if(!e.kind&&t-e.block<1.0){if(!L2.on){if(MP.hitBy)hitSndAt(e.x,e.z,.5);else hitSnd(.55)}floatText(e.x,h0(e)+3.8,e.z,'BLOCKED','#9fd0ff');blockClang(e);mpFx('bk',['s',enemies.indexOf(e)]);return}if(!L2.on){if(MP.hitBy)hitSndAt(e.x,e.z,.8);else hitSnd()}
+function damageEnemy(e,dmg,t){Astra.hit(e.x,h0(e)+2,e.z,0xffdf78,1.8);if(MPFX.ghost)return;dmg=Math.round(dmg);if(!e.kind&&t-e.block<1.0){if(!L2.on){if(MP.hitBy)hitSndAt(e.x,e.z,.5);else hitSnd(.55)}floatText(e.x,h0(e)+3.8,e.z,'BLOCKED','#9fd0ff');blockClang(e);mpFx('bk',['s',enemies.indexOf(e)]);return}if(!L2.on){if(MP.hitBy)hitSndAt(e.x,e.z,.8);else hitSnd()}
  if(MP.client){const i=enemies.indexOf(e);if(i>=0){e.flash=t;floatText(e.x,h0(e)+3.8,e.z,'-'+dmg,'#ffe24a');mpQueue({k:'hit',w:'s',i,dmg})}return}
  if(!e.kind&&e.state!=='chase'&&rnd()<.3){e.block=t;floatText(e.x,h0(e)+3.8,e.z,'BLOCKED','#9fd0ff');blockClang(e);mpFxW('bk',['s',enemies.indexOf(e)]);return}
  e.hp-=dmg;e.flash=t;e.state='chase';floatText(e.x,h0(e)+3.8,e.z,'-'+dmg,'#ffe24a');mpFxW('h',['s',enemies.indexOf(e),dmg,MP.hitBy||MP.me]);if(e.hp<=0){e.dead=t;floatText(e.x,h0(e)+4,e.z,'KO!','#ff6a6a');if(L2.on)l2Kill(e.x,e.z,e.xp||XP_SAM);else if(MP.hitBy)mpOut(MP.hitBy,{k:'xp',a:XP_SAM,x:e.x,y:h0(e)+5.2,z:e.z});else dropChicken(e.x,e.z,XP_SAM)}updateHUD()}
@@ -4320,7 +4345,7 @@ function buildNow(){
   if(y<WL+1.4)c.lerp(sandC,smooth(WL+1.4,WL+.2,y));
   c.multiplyScalar(1.02+detail(x*.3,z*.3)*.3);col.push(c.r,c.g,c.b)}
  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
- const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:TEX.ground,normalMap:TEX.groundN,normalScale:new THREE.Vector2(.85,.85),roughness:.96,metalness:0,envMapIntensity:.4}));ground.receiveShadow=true;world.add(ground);
+ const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:TEX.ground,normalMap:TEX.groundN,normalScale:new THREE.Vector2(.85,.85),roughness:.96,metalness:0,envMapIntensity:.4}));Astra.surface(ground.material,1);ground.receiveShadow=true;world.add(ground);
  // ---- water ----
  // lily pads + scum patches on still water
  const lil=[];for(const [lx,lz,lr] of lakes)for(let i=0;i<40;i++){const a=rnd()*6.28,r=rnd()*lr*.8;lil.push([lx+Math.cos(a)*r,WL+.05,lz+Math.sin(a)*r,rnd()*6.28,.6+rnd()*.9])}
@@ -5073,7 +5098,7 @@ function spawnBombs(findSpot){bombs=[];cigShots=[];const P=bombProtoGet();
   bombPlay(b,'Idle');g.position.set(b.x,heightAt(b.x,b.z),b.z);bombs.push(b);ubQ(g,'bomb')}}
 function damageBomb(b,dmg,t){if(MPFX.ghost||!bombAlive(b))return;dmg=Math.round(dmg);if(!L2.on){if(MP.hitBy)hitSndAt(b.x,b.z,.8);else hitSnd()}if(MP.client){const i=bombs.indexOf(b);if(i>=0){floatText(b.x,h0(b)+5.4,b.z,'-'+dmg,'#ffe24a');mpQueue({k:'hit',w:'b',i,dmg})}return}b.hp-=dmg;floatText(b.x,h0(b)+5.4,b.z,'-'+dmg,'#ffe24a');mpFxW('h',['b',bombs.indexOf(b),dmg,MP.hitBy||MP.me]);if(b.state==='wander')b.state='hunt';
  if(b.hp<=0){ftW(b.x,h0(b)+6,b.z,'KO!','#ff6a6a');if(L2.on)l2Kill(b.x,b.z,XP_BOMB);else if(MP.hitBy)mpOut(MP.hitBy,{k:'xp',a:XP_BOMB,x:b.x,y:h0(b)+7.2,z:b.z});else dropChicken(b.x,b.z,XP_BOMB);b.state='dying';b.dieT=t;b.hb.visible=false}}
-function bombBoom(b,t,harmless){b.dieT=null;if(b.g)b.g.scale.setScalar(BOMB.SCALE);b.state='boom';b.boomT=t;b.blown=false;b.harmless=harmless;b.shotAt=0;if(b.leaving>=0){b.slots[b.leaving].out=0;bombSlotMatrix(b,b.leaving);b.leaving=-1}b.hb.visible=false;bombPlay(b,'Explode',.05)}
+function bombBoom(b,t,harmless){Astra.hit(b.x,h0(b)+1,b.z,0xff6245,6);b.dieT=null;if(b.g)b.g.scale.setScalar(BOMB.SCALE);b.state='boom';b.boomT=t;b.blown=false;b.harmless=harmless;b.shotAt=0;if(b.leaving>=0){b.slots[b.leaving].out=0;bombSlotMatrix(b,b.leaving);b.leaving=-1}b.hb.visible=false;bombPlay(b,'Explode',.05)}
 function bombBlast(b,t){const gy=h0(b),y=gy+1.6*BOMB.SCALE;if(Math.hypot(b.x-heroPos.x,b.z-heroPos.z)<70&&t-(bombBlast.vT||-9)>.8&&playVoice('bomb',1,true))bombBlast.vT=t;
  for(let k=0;k<18;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(.18+rnd()*.25,6,5),new THREE.MeshBasicMaterial({color:[0xff6a10,0xffb020,0x2a2a2a,0x8a8a8a][k%4],transparent:true,opacity:.95}));
   s.position.set(b.x,y,b.z);s.userData.t=t;s.userData.v=[(rnd()-.5)*14,4+rnd()*8,(rnd()-.5)*14];world.add(s);splatBits.push(s)}
@@ -5430,7 +5455,7 @@ function spawnSamurai(findSpot,h){const K=samuraiKit();K.reset();enemies=[];
 // ====================== ENEMY LOD: the nearest enemies are full models; everyone farther out is one instanced stand-in (one draw call for all of them) ======================
 const LODX={};
 let LODK=2.5,lodT=0,lodN_=0;
-function lodN(n){return Math.round(n*LODK)}
+function lodN(n){return Math.round(n*(SET.quality==='ultra'?Math.max(LODK,4):SET.quality==='high'?Math.max(LODK,2):LODK))}
 function lodAdapt(dt){if(!L2.on){LODK=Math.max(LODK,2.5);lodT=0;lodN_=0;return}lodT+=dt;lodN_++;if(lodN_<40)return;const avg=lodT/lodN_;lodT=0;lodN_=0;
  if(avg>1/42)LODK=Math.max(1,LODK-.5);else if(avg<1/52&&(typeof resScale==='undefined'||resScale>=1))LODK=Math.min(6,LODK+.25)}
 window.lodK=v=>{if(v!==undefined)LODK=v;return LODK};
@@ -5685,7 +5710,7 @@ function introStart(){if(INTRO.on||INTRO.done)return;introWait(null);INTRO.st=2;
 // waiting for the film (a friend to join, the host to start it, a slow computer to settle): the swamp's song plays meanwhile
 function introMusic(){if(!MUSIC.want&&!L2.on&&!INTRO.on&&!INTRO.done)try{musicStartW1(1)}catch(e){}}
 // in World 1 after the film the song is always on (and a sleeping sound card is woken up)
-setInterval(()=>{try{if(!hero||!INTRO.done||INTRO.on||L2.on||(window.W3&&W3.on)||(window.W4&&W4.on))return;if(!MUSIC.want)musicStartW1(0);else if(AC&&AC.state==='suspended')AC.resume()}catch(e){}},1500);
+setInterval(()=>{try{if(!hero||!INTRO.done||INTRO.on||L2.on||(window.W3&&W3.on))return;if(!MUSIC.want)musicStartW1(0);else if(AC&&AC.state==='suspended')AC.resume()}catch(e){}},1500);
 // each frame until the film has played: is this computer ready, and (online) is everyone?
 function introGate(t,dt){if(INTRO.done||INTRO.on||!INTRO.want)return;
  if(navigator.webdriver&&!INTRO.force){INTRO.done=true;INTRO.st=2;introAfter();return}   // the automatic tests skip it unless they ask for it
@@ -5722,7 +5747,7 @@ function inputPress(code,e){if(code==='p:1'&&typeof F!=='undefined'&&F.state&&F.
  if(settingsOpen)return;
  if(PQ.near&&BINDS.openDoor&&BINDS.openDoor.includes(code)&&!uiBlock()){if(e&&e.preventDefault)e.preventDefault();portalGo();return}
  if(KEEP.dz&&BINDS.openDoor&&BINDS.openDoor.includes(code)&&!uiBlock()){if(e&&e.preventDefault)e.preventDefault();KEEP.openDoor();return}
- if(window.W4&&W4.on&&W4.interact&&BINDS.openDoor&&BINDS.openDoor.includes(code)&&!uiBlock()){let took=false;try{took=W4.interact()}catch(err){console.warn('tower F',err)}if(took){if(e&&e.preventDefault)e.preventDefault();return}}
+
  if(code==='k:enter'&&MP.on&&!uiBlock()&&!(INTRO.el&&INTRO.el.style.display==='flex'&&MP.host)){if(e&&e.preventDefault)e.preventDefault();chatOpen();return}
  const a=actionFor(code);if(!a)return;if(e&&e.preventDefault)e.preventDefault();doAction(a)}
 function actionsTick(dt){if(uiBlock())return;if(held('attack'))attackQueued=true;
@@ -5749,11 +5774,11 @@ function initSettingsUI(){const g=id=>document.getElementById(id);
  if(!W3.on)W3.skipTo();toast('Off to the end of Nagrock…');clearInterval(window.__nagEnd);const t0=performance.now();
  window.__nagEnd=setInterval(()=>{try{const B=W3.B;if(performance.now()-t0>900000){clearInterval(__nagEnd);return}if(!W3.on)return;if(!B||!B.ty)return;if(B.st==='dead'){clearInterval(__nagEnd);return}
   if(!W3.cine&&B.st!=='fall'&&B.st!=='land'&&B.st!=='trans'&&!B.trans&&!B.brk&&B.hp>0){playerHP=Math.max(playerHP,maxHP());damageBoss(Math.ceil(B.hp)+1,clk.getElapsedTime())}}catch(e){console.warn('skip to his death',e)}},400)};
-g('s-skip4').onclick=()=>{toggleSettings(false);if(window.W4&&W4.skipTo)W4.skipTo();else toast('The tower is still loading, try again in a moment')};   // testing shortcut: same difficulty picker as the portal
-g('s-gpu').textContent='Drawing with: '+GPU.name+(GPU.soft?' — no GPU acceleration here, so the game runs in software. In the Claude desktop app, check the app’s settings for hardware acceleration; a normal browser uses your graphics card.':'');
+
+g('s-gpu').textContent='Drawing with '+GPU.name+(GPU.soft?' — software rendering. Enable browser hardware acceleration for HD.':'');
  [['s-mouse','mouseSens'],['s-pad','padSens'],['s-dz','deadzone']].forEach(([id,k])=>g(id).oninput=e=>{SET[k]=parseFloat(e.target.value);saveSettings();applySettings()});
  [['s-inv','invertY'],['s-shake','shake'],['s-quotes','quotes'],['s-hints','hints'],['s-inflives','infLives'],['s-map','minimap'],['s-refl','reflect'],['s-bloom','bloom']].forEach(([id,k])=>g(id).onchange=e=>{SET[k]=!!e.target.checked;saveSettings();applySettings()});
- [['s-exp','exposure'],['s-fog','fogD']].forEach(([id,k])=>g(id).oninput=e=>{SET[k]=parseFloat(e.target.value);saveSettings();applySettings()});g('s-q').onchange=e=>{SET.quality=e.target.value;saveSettings();applySettings()};g('s-music').oninput=e=>{SET.music=parseFloat(e.target.value);saveSettings();applySettings()};
+ [['s-exp','exposure'],['s-fog','fogD']].forEach(([id,k])=>g(id).oninput=e=>{SET[k]=parseFloat(e.target.value);saveSettings();applySettings()});g('s-q').onchange=e=>{SET.quality=e.target.value;resScale=1;pfWarm=0;lastGfx="";saveSettings();applySettings()};g('s-music').oninput=e=>{SET.music=parseFloat(e.target.value);saveSettings();applySettings()};
  g('setreset').onclick=()=>{BINDS=defBinds();SET=Object.assign({},DEF_SET);saveSettings();renderBinds();applySettings();toast('Settings reset to defaults')};
  g('setclose').onclick=()=>toggleSettings(false);
  g('settings').onpointerdown=e=>e.stopPropagation();g('settings').onclick=()=>toggleSettings();
@@ -6590,21 +6615,32 @@ function mpHurtAround(x,z,r,dmg){if(deadT<=0&&Math.hypot(heroPos.x-x,heroPos.z-z
 function mpQueue(ev){ev.n=++MP.qn;MP.q.push(ev);if(MP.q.length>12)MP.q.shift()}
 function mpOut(peer,ev){ev.n=++MP.outN;(MP.out[peer]=MP.out[peer]||[]).push(ev);if(MP.out[peer].length>8)MP.out[peer].shift()}
 async function mpInit(){const btn=document.getElementById('mpbtn');btn.hidden=false;btn.onpointerdown=e=>{e.stopPropagation();mpPanel()};MP.status='checking\u2026';
- if(!(window.claude&&claude.use)){MP.status='unavailable';MP.why='This copy of the page has no multiplayer runtime. Open the game from its claude.ai link.';return}
- try{MP.perm=await claude.use('permissions');if(MP.perm){MP.permState=await MP.perm.state('room');if(MP.permState==='prompt'){MP.status='asking permission...';renderPlayers();const r=await MP.perm.request(['room']);if(r&&r.room)MP.permState=r.room}}}catch(e){MP.err=String(e&&e.message||e)}
- let room=null;try{room=await claude.use('room')}catch(e){room=null;MP.err=String(e&&e.message||e)}
- if(!room){MP.status='unavailable';MP.why=MP.permState==='denied'?'You declined the multiplayer permission for this page. Re-enable it from the artifact\u2019s Permissions menu and reload.':'Multiplayer is not connected for this page (room access: '+MP.permState+(MP.err?', error: '+MP.err:'')+'). Sign in to Claude, open the game from its claude.ai link, and reload.';if(!MP.retried){MP.retried=true;setTimeout(mpInit,6000)}return}
+ let room=window.SwampLobby;
+
+
+
  const lb=await mpLobby(room);if(!lb){MP.status='solo';MP.on=false;renderPlayers();return}
  room=lb.nr;MP.lobby=lb.code;document.getElementById('mplobby').textContent='Lobby: '+lb.code+' (share this code with your friend)';toast('Lobby '+lb.code+' is open \u00b7 click it at the top left to copy an invite');toastT=9;
  MP.room=room;MP.on=true;MP.name=mpName();MP.status='connecting...';
  if(room.onConnection)room.onConnection(c=>{MP.connected=c;MP.status=c?'connected':'reconnecting\u2026';renderPlayers();if(c&&!MP.said){MP.said=true;toast('Multiplayer: connected as '+MP.name+' \ud83d\udc65')}},e=>{MP.err=e&&e.code});
- room.onPeers(ch=>mpPeers(ch),e=>{MP.on=false;MP.host=true;MP.client=false;mpClearPlayers();MP.status='unavailable';MP.err=e&&e.code;MP.why=(e&&e.code)==='not_granted'?'This view can\u2019t be connected: sign in to Claude and make sure the game was shared with you.':'The room dropped ('+(e&&e.code||'offline')+'). Reload to try again.';toast('Multiplayer unavailable: '+(e&&e.code||'offline'));renderPlayers()});
+ room.onPeers(ch=>mpPeers(ch),e=>{MP.on=false;MP.host=true;MP.client=false;mpClearPlayers();MP.status='unavailable';MP.err=e&&e.code;MP.why=(e&&e.code)==='not_granted'?'This view can\u2019t be connected: open the invite link in your browser and try again.':'The room dropped ('+(e&&e.code||'offline')+'). Reload to try again.';toast('Multiplayer unavailable: '+(e&&e.code||'offline'));renderPlayers()});
  mpSend(true)}
 function mpLobbyCode(){const a='abcdefghjkmnpqrstuvwxyz23456789';let c='swamp-';for(let i=0;i<4;i++)c+=a[(Math.random()*a.length)|0];return c}
 function mpLobby(room){return new Promise(res=>{const d=document.getElementById('lobbyp'),err=document.getElementById('lobbyerr'),inp=document.getElementById('lobbycode');d.style.display='flex';
- const enter=async c=>{err.textContent='Entering lobby '+c+'...';try{const nr=await room.join(c);d.style.display='none';res({code:c,nr})}catch(e){err.textContent='Could not enter that lobby ('+((e&&e.code)||'error')+'). Try again.'}};
+ let busy=false;
+ const enter=async c=>{
+  if(busy)return;busy=true;
+  const controls=d.querySelectorAll('input,button');
+  controls.forEach(x=>x.disabled=true);err.textContent='Connecting to '+c+'…';
+  try{const nr=await room.join(c);d.style.display='none';res({code:c,nr})}
+  catch(e){err.textContent=e?.code==='full'?'This lobby is full. Try another code.':'Could not connect. Check your internet connection and try again.'}
+  finally{busy=false;controls.forEach(x=>x.disabled=false)}
+ };
  document.getElementById('lobbycreate').onclick=()=>{const c=mpLobbyCode();inp.value=c;enter(c)};
- document.getElementById('lobbyjoin').onclick=()=>{const c=(inp.value||'').trim().toLowerCase();if(!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(c)){err.textContent='Type the lobby code your friend sent you.';return}enter(c)};
+ document.getElementById('lobbyjoin').onclick=()=>{
+ let c=inp.value.trim();if(/^https?:/i.test(c)){try{c=new URL(c).searchParams.get('lobby')||''}catch{c=''}}
+ c=c.toLowerCase();if(!/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(c)){err.textContent='Enter the code or link your friend shared.';inp.focus();return}
+ inp.value=c;enter(c)};
  document.getElementById('lobbysolo').onclick=()=>{d.style.display='none';res(null)};
  inp.onkeydown=e=>{if(e.key==='Enter')document.getElementById('lobbyjoin').onclick()};
  let q='';try{q=(new URLSearchParams(location.search).get('lobby')||'').trim().toLowerCase()}catch(e){}if(/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(q)&&!MP.invUsed){MP.invUsed=true;inp.value=q;enter(q)}
@@ -6647,7 +6683,7 @@ function mpReadQueue(p){const q=p.presence&&p.presence.q;if(!Array.isArray(q))re
   else if(ev.k==='relevel'){levelRestart(true)}
   else if(ev.k==='eat'){if(MP.host){const i=L2.chickens.findIndex(c=>c.id===(ev.id|0));if(i>=0){world.remove(L2.chickens[i].g);L2.chickens.splice(i,1)}}}
   else if((ev.k==='w3go'||ev.k==='w3end'||ev.k==='w3again'||ev.k==='w3fin')&&window.W3)W3.ev(ev)
-  else if(typeof ev.k==='string'&&ev.k.slice(0,2)==='w4'&&window.W4&&W4.ev)W4.ev(ev,p)}
+}
  MP.seen[p.peer]=mx}
 function mpReadOut(list){if(!Array.isArray(list))return;let mx=MP.seenOut;for(const ev of list){if(!ev||typeof ev.n!=='number'||ev.n<=MP.seenOut)continue;mx=Math.max(mx,ev.n);
   if(ev.k==='hurt'&&typeof ev.dmg==='number')hurtPlayer(clamp(ev.dmg,0,60));
@@ -6660,9 +6696,9 @@ function mpReadSay(P,say){if(!say||typeof say.n!=='number'||say.n<=P.sayN)return
 // ---- what I broadcast ----
 function mpSend(force){if(!MP.on||!MP.room||!hero)return;const now=performance.now();if(!force&&now-MP.lastSend<100)return;MP.lastSend=now;
  const sm=sizeMul();const st={x:+heroPos.x.toFixed(2),y:+hero.position.y.toFixed(2),z:+heroPos.z.toFixed(2),yaw:+heroYaw.toFixed(2),m:heroAnimMode,w:(charApi&&charApi.weapon())||'',gg:gogo?1:0,gl:gogoLook?1:0,ch:P2ME()?1:0,ir:INTRO.st,lf:livesInf()?-1:LIVES.n,out:LIVES.out?1:0,il:SET.infLives?1:0,lv:level,hp:Math.max(0,playerHP|0),hpm:maxHP(),dead:deadT>0?1:0,fp:fpCam?1:0,fs:F.state==='idle'?0:({power:1,wait:2,bite:3,fight:4}[F.state]||0),fb:(bobber&&bobber.visible)?[+bobber.position.x.toFixed(1),+bobber.position.z.toFixed(1)]:null,mk:L2.on&&L2.mechOn?1:0,rk:L2.rocketN|0,rt:L2.rocketTgt||null,jn:[jumpN,jumpK],rg:L2.rage?1:0,lz:P2ME()&&P2L.n?[P2L.n,+P2L.aim.x.toFixed(1),+P2L.aim.y.toFixed(1),+P2L.aim.z.toFixed(1)]:null,pt:mpPetSt(),wz:L2.on&&L2.wizard?1:0,pk:charApi&&charApi.PICK&&charApi.PICK.visible?1:0,jt:L2.on&&L2.mech&&L2.mech.userData.jets&&L2.mech.userData.jets.visible?1:0,pd:L2.on&&L2.pods?1:0,cw:window.W3&&W3.wearing?W3.wearing():0};
- const pres={since:MP.since,n:MP.name,seed,st,q:MP.q,fq:mpFxList(),pz:{on:paused,n:MP.pauseN},dr:KEEP.pres(),l2:L2.on?{diff:L2.diff,tl:Math.round(L2.timer*10)/10,ph:L2.phase}:null,up:L2.upN,upd:L2.updN};if(window.W3&&W3.on&&!(window.W4&&W4.on))pres.w3=W3.pres();if(window.W4&&W4.on)pres.w4=W4.pres();if(MP.lastSay>=0)pres.say={t:MP.lastSayText,n:MP.sayN};
+ const pres={since:MP.since,n:MP.name,seed,st,q:MP.q,fq:mpFxList(),pz:{on:paused,n:MP.pauseN},dr:KEEP.pres(),l2:L2.on?{diff:L2.diff,tl:Math.round(L2.timer*10)/10,ph:L2.phase}:null,up:L2.upN,upd:L2.updN};if(window.W3&&W3.on)pres.w3=W3.pres();if(MP.lastSay>=0)pres.say={t:MP.lastSayText,n:MP.sayN};
  if(MP.host){pres.snap=mpSnapshot();pres.out=MP.out}
- MP.room.presence(pres).catch(e=>{MP.err=e&&e.code;if(MP.err==='not_granted'&&MP.status!=='unavailable'){MP.status='unavailable';MP.why='This view can\u2019t be connected: sign in to Claude and make sure the game was shared with you.';renderPlayers()}})}
+ MP.room.presence(pres).catch(e=>{MP.err=e&&e.code;if(MP.err==='not_granted'&&MP.status!=='unavailable'){MP.status='unavailable';MP.why='This view can\u2019t be connected: open the invite link in your browser and try again.';renderPlayers()}})}
 let heroAnimMode=0,heroAcc=.32;   // 0 idle 1 walk 2 run 3 swim 4 air · heroAcc: eases the run in from a standstill
 function mpSay(text){if(!MP.on)return;MP.sayN++;MP.lastSay=1;MP.lastSayText=String(text).slice(0,60);mpSend(true)}
 // ====================== EVERY SCREEN THE SAME (the owner, Oct 20: both players see and hear exactly what the host sees and hears) ======================
@@ -6818,12 +6854,12 @@ function mpSnapshot(){const t=clk.getElapsedTime(),r1=v=>+v.toFixed(1),r2=v=>+v.
  const s=enemies.map(e=>[r1(e.x),r1(e.z),r2(e.a),e.hp|0,e.hp<=0?0:(t-e.swing<SAM.CYC?3:t-e.block<1?2:e.mvK?1:0),r2(Math.min(9,t-e.swing)),e.state==='chase'?1:0,e.kind?HORDE_KINDS.indexOf(e.kind):0]);
  const b=bombs.map(o=>[r1(o.x),r1(o.z),r2(o.a),o.hp|0,['wander','hunt','rush','boom','gone','dying'].indexOf(o.state),o.cur?['Idle','Walk','Rush','Spit','Explode'].indexOf(o.cur._clip.name):0,o.spitN|0,o.leaving,o.harmless?1:0,o.sx===undefined?0:r1(o.sx),o.sz===undefined?0:r1(o.sz),o.sy===undefined?0:r1(o.sy)]);
  const bs=boss&&!boss.ty?[r1(boss.x),r1(boss.z),r2(boss.a),boss.hp|0,boss.state==='chase'?1:0,r2(Math.min(9,t-boss.flexT)),r2(Math.min(9,t-boss.swing)),boss.hp<=0?1:0,boss.stage|0,r1(boss.y||0),boss.down?1:0].concat(boss.lava?[['beam','rock','stomp'].indexOf(boss.atk)+1,r2(boss.atk?Math.min(9,t-boss.atkT):0),r1(boss.tpx||0),r1(boss.tpz||0)]:[]):null;
- const o={s,b,bs,ty:window.W3&&W3.on?W3.snap():null,w4:window.W4&&W4.on?W4.snap():null,ck:L2.chickens.slice(-40).map(c=>[c.id|0,r1(c.x),r1(c.z),c.xp|0])};try{mpSnapMore(o,t,r1,r2)}catch(e){}return o}
-const MS_VERSION=(typeof window!=='undefined'&&window.MS_VERSION_OVERRIDE)||'v22';
+ const o={s,b,bs,ty:window.W3&&W3.on?W3.snap():null,ck:L2.chickens.slice(-40).map(c=>[c.id|0,r1(c.x),r1(c.z),c.xp|0])};try{mpSnapMore(o,t,r1,r2)}catch(e){}return o}
+const MS_VERSION=(typeof window!=='undefined'&&window.MS_VERSION_OVERRIDE)||'v23 HD';
 function mpFixEnemy(a,i){if(!L2.on||!Array.isArray(a))return;const want=a[7]?(HORDE_KINDS[a[7]]||''):'';const x=enemies[i];if(!x||(x.kind||'')===want)return;
  if(x.g)world.remove(x.g);if(x.S&&x.S.tMesh)world.remove(x.S.tMesh);const n0=enemies.length;try{if(want)l2AddHorde(want);else l2AddSamurai()}catch(e){return}if(enemies.length>n0)enemies[i]=enemies.pop()}
 function mpTrimEnemies(s){if(!L2.on)return;for(let j=enemies.length-1;j>=s.length;j--){const x=enemies[j];if(x.g)world.remove(x.g);if(x.S&&x.S.tMesh)world.remove(x.S.tMesh);enemies.pop()}}
-function mpApplySnap(snap){if(!snap||!hero)return;const t=clk.getElapsedTime();try{mpApplyMore(snap,t)}catch(e){console.warn('snap more',e)}if(Array.isArray(snap.ck))try{ckSync(snap.ck)}catch(e){}if(window.W3&&W3.on&&snap.ty)W3.applySnap(snap.ty);if(window.W4&&snap.w4){try{if(!W4.on)W4.enter(true,{seed:snap.w4.s});else W4.applySnap(snap.w4)}catch(e){console.warn('tower snap',e)}}
+function mpApplySnap(snap){if(!snap||!hero)return;const t=clk.getElapsedTime();try{mpApplyMore(snap,t)}catch(e){console.warn('snap more',e)}if(Array.isArray(snap.ck))try{ckSync(snap.ck)}catch(e){}if(window.W3&&W3.on&&snap.ty)W3.applySnap(snap.ty);
  if(Array.isArray(snap.s))(mpTrimEnemies(snap.s),snap.s).forEach((a,i)=>{if(!enemies[i]&&L2.on&&i===enemies.length){if(a[7])l2AddHorde(HORDE_KINDS[a[7]]);else l2AddSamurai()}else mpFixEnemy(a,i);const e=enemies[i];if(!e||!Array.isArray(a))return;const hp=a[3]|0;
   if(e.hp>0&&hp<=0){e.dead=t;floatText(e.x,h0(e)+4,e.z,'KO!','#ff6a6a')}else if(e.hp<=0&&hp>0){e.dead=-9;e.g.rotation.x=0}
   e.tx=+a[0]||0;e.tz=+a[1]||0;e.a=+a[2]||0;e.hp=hp;const rm=a[4]|0;if(rm===3&&e.rmode!==3)e.swing=t-(+a[5]||0);if(rm===2&&e.rmode!==2)e.block=t;e.rmode=rm;e.state=a[6]?'chase':'wander';if(e.hp>0&&Math.abs(e.tx-e.x)+Math.abs(e.tz-e.z)>12){e.x=e.tx;e.z=e.tz}});
@@ -6881,15 +6917,15 @@ function mpFish(P,st,t,dt){const fs=st.fs|0;const F2=P.fish;
  F2.fishS.visible=fs===4;if(fs===4){const j=Math.abs(Math.sin(t*3.3));F2.fishS.position.set(bx+.6,WL+j*2.2,bz);F2.fishS.rotation.set(0,t*2,Math.sin(t*12)*.6);if(t-F2.spl>.35){F2.spl=t;splashRing(bx,bz,t,.6)}}}
 function renderPlayers(){const el=document.getElementById('players');if(!el)return;{const b=document.getElementById('mpbtn');if(b)b.title='Players \u00b7 '+(MP.status||'off')}if(!MP.on){el.innerHTML='';return}let h=(MP.lobby?'<button type="button" class="pl plc" id="mpinv" title="Copy an invite to this lobby">\ud83d\udd17 Lobby <b>'+esc(MP.lobby)+'</b> \u00b7 Copy invite</button>':'')+'<div class="pl"><i style="--c:#ffe24a"></i>'+esc(MP.name)+(MP.host?' (host)':'')+'</div>';
  for(const id in MP.players){const P=MP.players[id];h+='<div class="pl"><i style="--c:'+P.color+'"></i>'+esc(P.name||'Player')+(id===MP.hostPeer?' (host)':'')+(P.st?' · Lv '+(P.st.lv|0):'')+'</div>'}el.innerHTML=h;const ib=document.getElementById('mpinv');if(ib)ib.onclick=e=>{e.stopPropagation();mpCopyInvite()}}
-// an invite: on GitHub/Cloudflare a link that joins this lobby by itself; on claude.ai (where the page has no link of its own) the code
-function mpInvite(){const c=MP.lobby||'';try{if(window.claude&&window.claude.cloudflare){const u=new URL(location.href);u.searchParams.set('lobby',c);return u.toString()}}catch(e){}return c}
+// A lobby invite includes the active map and the same published version.
+function mpInvite(){const u=new URL(location.href);u.searchParams.set('lobby',MP.lobby);u.hash=seed;return u.toString()}
 async function mpCopyInvite(){const inv=mpInvite(),link=/^https?:/.test(inv);const txt=link?inv:('Join my Misty Swamp lobby: '+inv);let ok=false;
  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
  if(!ok){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;left:-99px;top:0;opacity:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e){}}
  toast(ok?(link?'Invite link copied \u00b7 send it to your friend':'Copied: '+txt):'Your lobby code: '+(MP.lobby||''));toastT=6}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function mpPanel(toggle=true){const p=document.getElementById('mpp');if(!p)return;if(toggle)p.style.display=p.style.display==='flex'?'none':'flex';document.getElementById('mpname').value=MP.name||mpName();
- const l=document.getElementById('mplist');let h='<p class="note"><b>Multiplayer: '+esc(MP.status||'off')+(MP.err?' ('+esc(MP.err)+')':'')+'</b>'+(MP.why?'<br>'+esc(MP.why):'')+(MP.on?'<br>'+(MP.host?'You are hosting the enemies.':'You are following the host.'):'')+'</p>';if(MP.permState==='prompt'&&!MP.on)h+='<p><button type="button" id="mpallow">Allow multiplayer</button></p>';if(!MP.on){l.innerHTML=h;const ab=document.getElementById('mpallow');if(ab)ab.onclick=async()=>{try{await MP.perm.request(['room'])}catch(e){}MP.retried=false;mpInit();setTimeout(()=>mpPanel(false),1500)};return}h+='<div class="ir"><div class="ic">🟡</div><div class="sp"><div class="nm">'+esc(MP.name)+' (you'+(MP.host?', host':'')+')</div><div class="ds">Lv '+level+'</div></div></div>';
+ const l=document.getElementById('mplist');let h='<p class="note"><b>Multiplayer: '+esc(MP.status||'off')+(MP.err?' ('+esc(MP.err)+')':'')+'</b>'+(MP.why?'<br>'+esc(MP.why):'')+(MP.on?'<br>'+(MP.host?'You are hosting the enemies.':'You are following the host.'):'')+'</p>';if(!MP.on){l.innerHTML=h;return}h+='<div class="ir"><div class="ic">🟡</div><div class="sp"><div class="nm">'+esc(MP.name)+' (you'+(MP.host?', host':'')+')</div><div class="ds">Lv '+level+'</div></div></div>';
  for(const id in MP.players){const P=MP.players[id];h+='<div class="ir"><div class="ic" style="color:'+P.color+'">●</div><div class="sp"><div class="nm">'+esc(P.name||'Player')+(id===MP.hostPeer?' (host)':'')+'</div><div class="ds">'+(P.st?'Lv '+(P.st.lv|0)+' · HP '+(P.st.hp|0):'joining…')+'</div></div></div>'}
  if(!Object.keys(MP.players).length)h+='<p class="note">Nobody else is here yet. Share the game with your friends (Share menu, they must be signed in) and they spawn in beside you.</p>';l.innerHTML=h}
 // ---- pause: anyone can pause, anyone can resume ----
@@ -7014,7 +7050,7 @@ function buildLava(){worldClear();p2Clear();
   let hv=0;for(const v of volc){const dv=Math.hypot(x-v.x,z-v.z);hv=Math.max(hv,smooth(v.R*.5,v.R*.1,dv))}c.lerp(ember,hv*.6);c.lerp(hot,smooth(WL+1.2,WL+.1,y)*.6);
   c.multiplyScalar(.95+detail(x*.3,z*.3)*.3);col.push(c.r,c.g,c.b)}
  geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();
- const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:TEX.rock,normalMap:TEX.rockN,normalScale:new THREE.Vector2(.9,.9),roughness:.95,metalness:0,envMapIntensity:.45}));ground.receiveShadow=true;world.add(ground);
+ const ground=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:TEX.rock,normalMap:TEX.rockN,normalScale:new THREE.Vector2(.9,.9),roughness:.95,metalness:0,envMapIntensity:.45}));Astra.surface(ground.material,2);ground.receiveShadow=true;world.add(ground);
  // lava
  if(water)water.visible=false;if(waterMesh)waterMesh.visible=false;
  const lavaTex=lavaTexture();LB.pool=[];LB.drops=[];LB.geo=null;const lava=new THREE.Mesh(new THREE.PlaneGeometry(S2*1.3,S2*1.3),lavaShaderMat());lava.rotation.x=-Math.PI/2;lava.position.y=WL;world.add(lava);L2.lava=lava;
@@ -7026,7 +7062,7 @@ function buildLava(){worldClear();p2Clear();
  {const dome=l2SkyDome();if(pmrem){const sc=new THREE.Scene();sc.add(dome.clone());if(envRT)envRT.dispose();envRT=pmrem.fromScene(sc);S.environment=envRT.texture}S.add(dome)}
  if(sunGlare)sunGlare.material.opacity=.5;
  L2.expK=1.15;L2.fogK=.0032;
- sun.color.setHex(0xffb27a);sun.intensity=2.2;hemi.color.setHex(0xffb48a);hemi.groundColor.setHex(0x5a3424);hemi.intensity=1.05;S.fog.color.setHex(0xb8764e);S.fog.density=L2.fogK*SET.fogD;R.toneMappingExposure=SET.exposure*L2.expK;
+ sun.color.setHex(0xffb27a);sun.intensity=2.2;hemi.color.setHex(0xe1bbff);hemi.groundColor.setHex(0x662035);hemi.intensity=1.05;S.fog.color.setHex(0xc06b59);S.fog.density=L2.fogK*SET.fogD;R.toneMappingExposure=SET.exposure*L2.expK;
  // rock & mineral clusters: basalt columns, boulders, glowing crystal clusters, obsidian spires
  const basaltM=new THREE.MeshStandardMaterial({color:0x6a5c54,roughness:.9,map:TEX.rock,normalMap:TEX.rockN}),rockM2=new THREE.MeshStandardMaterial({color:0x8e7c70,roughness:.92,map:TEX.rock,normalMap:TEX.rockN}),obsM=new THREE.MeshStandardMaterial({color:0x0c0a10,roughness:.15,metalness:.1,envMapIntensity:1.5});
  const crystalM=(c)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.35,roughness:.2,metalness:.1,transparent:true,opacity:.92});
@@ -7081,7 +7117,7 @@ function bannerTex(){if(TEX.banner)return TEX.banner;const c=document.createElem
 function l2SkyDome(){if(L2.dome){L2.dome.material.uniforms.uSun.value.copy(SUN_DIR);return L2.dome}
  const U=h=>new THREE.Color(h);   // setHex turns the sRGB hex into linear light; the dome then shows these exact colours on screen
  const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,
-  uniforms:{uTop:{value:U(0x4e2a22)},uMid:{value:U(0x8e5238)},uHor:{value:U(0xb8764e)},uLow:{value:U(0x6a3a26)},uGlow:{value:U(0xffcf96)},uSun:{value:SUN_DIR.clone()}},
+  uniforms:{uTop:{value:U(0x160e37)},uMid:{value:U(0x692651)},uHor:{value:U(0xc06b59)},uLow:{value:U(0x6a3a26)},uGlow:{value:U(0xffcf96)},uSun:{value:SUN_DIR.clone()}},
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;gl_Position.z=gl_Position.w;}',
   fragmentShader:'uniform vec3 uTop;uniform vec3 uMid;uniform vec3 uHor;uniform vec3 uLow;uniform vec3 uGlow;uniform vec3 uSun;varying vec3 vW;\nvoid main(){vec3 d=normalize(vW-cameraPosition);float h=d.y;vec3 c=mix(uHor,uMid,smoothstep(0.02,0.25,h));c=mix(c,uTop,smoothstep(0.25,0.9,h));c=mix(c,uLow,1.0-smoothstep(-0.3,0.0,h));float s=max(dot(d,normalize(uSun)),0.0);c+=uGlow*(pow(s,6.0)*0.22+pow(s,48.0)*0.55+pow(s,600.0)*1.5);gl_FragColor=vec4(c,1.0);\n#include <encodings_fragment>\n}'});
  const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),mat);m.scale.setScalar(2000);m.frustumCulled=false;m.renderOrder=-1;return L2.dome=m}
@@ -7090,7 +7126,7 @@ function l2SkyDome(){if(L2.dome){L2.dome.material.uniforms.uSun.value.copy(SUN_D
 function lavaShaderMat(){const U=THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{uT:{value:0}}]);
  return new THREE.ShaderMaterial({uniforms:U,fog:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6,
   vertexShader:'varying vec3 vW;\n#include <fog_pars_vertex>\nvoid main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;\n#include <fog_vertex>\n}',
-  fragmentShader:'uniform float uT;varying vec3 vW;\n#include <fog_pars_fragment>\nfloat h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}\nvoid main(){vec2 p=vW.xz*.045;float T=uT;vec2 q=vec2(fbm(p+vec2(0.,T*.035)),fbm(p+vec2(5.2,1.3)-vec2(T*.025,0.)));float n=fbm(p*1.6+q*2.2+vec2(T*.02,-T*.015));\nfloat heat=1.-smoothstep(.30,.52,n);float c2=fbm(p*7.+q*3.+T*.05);float crack=smoothstep(.47,.5,c2)*smoothstep(.56,.5,c2);\nvec3 crust=vec3(.09,.03,.018),hot=vec3(1.,.36,.06),white=vec3(1.,.82,.42);float pulse=.9+.1*sin(T*1.1+n*9.);\nvec3 col=mix(crust,hot*pulse,heat);col+=hot*crack*(1.-heat)*1.3;col=mix(col,white,pow(heat,6.)*.4);\ngl_FragColor=vec4(col*1.05,1.);\n#include <fog_fragment>\n}'})}
+  fragmentShader:'uniform float uT;varying vec3 vW;\n#include <fog_pars_fragment>\nfloat h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n2(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}\nvoid main(){vec2 p=vW.xz*.045;float T=uT;vec2 q=vec2(fbm(p+vec2(0.,T*.035)),fbm(p+vec2(5.2,1.3)-vec2(T*.025,0.)));float n=fbm(p*1.6+q*2.2+vec2(T*.02,-T*.015));\nfloat heat=1.-smoothstep(.30,.52,n);float c2=fbm(p*7.+q*3.+T*.05);float crack=smoothstep(.47,.5,c2)*smoothstep(.56,.5,c2);\nvec3 crust=vec3(.034,.012,.058),hot=vec3(1.,.17,.035),white=vec3(1.,.82,.42);float pulse=.9+.1*sin(T*1.1+n*9.);\nvec3 col=mix(crust,hot*pulse,heat);col+=hot*crack*(1.-heat)*1.3;col=mix(col,white,pow(heat,5.)*.66);\ngl_FragColor=vec4(col*1.15,1.);\n#include <fog_fragment>\n}'})}
 const LB={pool:[],drops:[],t:0,geo:null};
 function lavaBubblesInit(){if(LB.geo)return;LB.geo=new THREE.SphereGeometry(1,16,10);const mat=new THREE.MeshStandardMaterial({color:0x3a0c04,emissive:0xff5a12,emissiveIntensity:1.6,roughness:.35,metalness:.1});const dm=new THREE.MeshBasicMaterial({color:0xffa040});
  for(let i=0;i<30;i++){const m=new THREE.Mesh(LB.geo,mat);m.visible=false;m.layers.set(1);LB.pool.push({m,on:false})}for(let i=0;i<90;i++){const m=new THREE.Mesh(LB.geo,dm);m.visible=false;m.layers.set(1);LB.drops.push({m,on:false,vx:0,vy:0,vz:0,l:0})}}
@@ -7689,7 +7725,7 @@ function miniTick(t,dt){const LM=L2.minis.length>lodN(10)?lodProxy('mini',L2.min
   bellyWalk(m,t,moving,t-m.slamT);const bob=Math.abs(Math.cos(m.wph||0))*.25*(m.amp||0);g.position.set(m.x,heightAt(m.x,m.z)+bob,m.z);
   m.hpF.scale.x=Math.max(.001,m.hp/m.maxHp);m.hpF.position.x=-(1-m.hp/m.maxHp)*3;m.hb.rotation.y=camYaw-g.rotation.y;
   const fl=flashOn(m,t);if(fl!==m.wasFlash){m.wasFlash=fl;g.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){if(o.userData.base===undefined)o.userData.base=o.material.emissive.getHex();o.material.emissive.setHex(fl?0xff3030:o.userData.base||0)}})}});if(LM)lodEnd(LM);else if(LODX.mini&&LODX.mini.mesh.count)LODX.mini.mesh.count=0}
-function damageMini(m,dmg,t){if(MPFX.ghost||m.hp<=0)return;dmg=Math.round(dmg);if(MP.client){const i=L2.minis.indexOf(m);if(i>=0){m.flash=t;floatText(m.x,heightAt(m.x,m.z)+9,m.z,'-'+dmg,'#ffe24a',2.6);mpQueue({k:'hit',w:'m',i,dmg})}return}m.hp-=dmg;m.flash=t;floatText(m.x,heightAt(m.x,m.z)+9,m.z,'-'+dmg,'#ffe24a',2.6);mpFxW('h',['m',L2.minis.indexOf(m),dmg,MP.hitBy||MP.me]);if(m.hp<=0){m.dead=t;floatText(m.x,heightAt(m.x,m.z)+10,m.z,'KO!!','#ff6a6a',4);l2Kill(m.x,m.z,120)}}
+function damageMini(m,dmg,t){Astra.hit(m.x,heightAt(m.x,m.z)+4,m.z,0xff9250,3);if(MPFX.ghost||m.hp<=0)return;dmg=Math.round(dmg);if(MP.client){const i=L2.minis.indexOf(m);if(i>=0){m.flash=t;floatText(m.x,heightAt(m.x,m.z)+9,m.z,'-'+dmg,'#ffe24a',2.6);mpQueue({k:'hit',w:'m',i,dmg})}return}m.hp-=dmg;m.flash=t;floatText(m.x,heightAt(m.x,m.z)+9,m.z,'-'+dmg,'#ffe24a',2.6);mpFxW('h',['m',L2.minis.indexOf(m),dmg,MP.hitBy||MP.me]);if(m.hp<=0){m.dead=t;floatText(m.x,heightAt(m.x,m.z)+10,m.z,'KO!!','#ff6a6a',4);l2Kill(m.x,m.z,120)}}
 // a looser, heavier walk for the big men: hips sway, torso twists against the stride, arms swing through, head bobs
 function bellyWalk(b,t,moving,sw,keepR){const f=b.mini?6:2.5*Math.sqrt(b.wk||1),bdt=b.aT===undefined?0:Math.min(.1,Math.max(0,t-b.aT));b.aT=t;b.amp=(b.amp||0)+((moving?1:0)-(b.amp||0))*Math.min(1,bdt*7);b.wph=(b.wph||0)+bdt*f*(.25+.75*b.amp);const w=b.wph,s=Math.sin(w),c=Math.cos(w);const amp=b.amp,sk=b.mini?1:Math.min(1.5,Math.pow(b.wk||1,.4));
  b.pelvis.rotation.y=s*.12*amp;b.pelvis.rotation.z=c*.06*amp;b.torso.rotation.y=-s*.16*amp;b.torso.rotation.z=-c*.05*amp;b.torso.rotation.x=.08*amp+Math.sin(t*1.3)*.02;
@@ -7712,7 +7748,7 @@ function l2BurstFire(t,w){const A=pickAim(w==='launcher'?60:18,0,true);if(!A.tgt
   projectiles.push({m,vx:dx/d*H,vy:(AP.y-p.y)/T+.5*14*T,vz:dz/d*H,life:3,aoe:1.5*akd*(L2.launchMul||1)});mpFx('ml',[r2f(p.x),r2f(p.y),r2f(p.z),r2f(dx/d*H),r2f((AP.y-p.y)/T+.5*14*T),r2f(dz/d*H),0,1]);return true}
  try{charApi.punch(t)}catch(e){}const sx=heroPos.x+fx*1.2,sz=heroPos.z+fz*1.2;const g=soundWave();g.position.set(sx,A.tgt.y,sz);g.rotation.y=aimYaw;world.add(g);
  waves.push({g,x:sx,y:A.tgt.y,z:sz,fx,fz,d:0,hit:new Set(),dmg:1.5*akd*(L2.boomMul||1)});mpFx('wv',[r2f(sx),r2f(A.tgt.y),r2f(sz),r2f(fx),r2f(fz)]);return true}
-function l2MelonBoom(p,t){const x=p.m.position.x,y=p.m.position.y,z=p.m.position.z,R=5.5,D=p.aoe;
+function l2MelonBoom(p,t){Astra.hit(...p.m.position.toArray(),0xff4285,6);const x=p.m.position.x,y=p.m.position.y,z=p.m.position.z,R=5.5,D=p.aoe;
  const fl=new THREE.Mesh(new THREE.SphereGeometry(R*.55,10,8),new THREE.MeshBasicMaterial({color:0xff5a7a,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));fl.position.set(x,y,z);fl.userData={t,life:.3,kind:'ring',op:.85};fl.layers.set(1);world.add(fl);airFx.push(fl);shake=Math.max(shake,.15);
  enemies.forEach(e=>{if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<R)damageEnemy(e,D,t)});bombs.forEach(b=>{if(bombAlive(b)&&Math.hypot(b.x-x,b.z-z)<R)damageBomb(b,D,t)});
  (L2.minis||[]).forEach(m=>{if(m.hp>0&&Math.hypot(m.x-x,m.z-z)<R+3.6)damageMini(m,D,t)});if(boss&&boss.hp>0&&Math.hypot(boss.x-x,boss.z-z)<(boss.R?boss.R+5:(boss.lava?18:10)))damageBoss(D,t)}
@@ -7744,7 +7780,7 @@ function fxM(o){const k=JSON.stringify(o);let m=FXC.m.get(k);if(!m){m=new THREE.
 function fxFree(o){if(!o.isMesh)return;if(o.geometry&&!o.geometry.userData.fx)o.geometry.dispose();if(o.material&&!o.material.userData.fx)o.material.dispose()}
 const SPK={geo:new THREE.SphereGeometry(.07,4,3),fire:new THREE.MeshBasicMaterial({color:0x6ad0ff,toneMapped:false}),a:new THREE.MeshBasicMaterial({color:0xffd080,toneMapped:false}),b:new THREE.MeshBasicMaterial({color:0xff8a30,toneMapped:false})};
 Object.values(SPK).forEach(o=>{if(o&&o.userData)o.userData.fx=true});
-function hitSpark(x,y,z,t,fire){if(splatBits.length>140)return;for(let k=0;k<4;k++){const s=new THREE.Mesh(SPK.geo,fire?SPK.fire:(k%2?SPK.a:SPK.b));s.position.set(x,y,z);s.userData.t=t;s.userData.v=[(Math.random()-.5)*6,2+Math.random()*4,(Math.random()-.5)*6];s.layers.set(1);world.add(s);splatBits.push(s)}}
+function hitSpark(x,y,z,t,fire){Astra.hit(x,y,z,fire?0xff8844:0x78fff1,1.6);if(splatBits.length>140)return;for(let k=0;k<4;k++){const s=new THREE.Mesh(SPK.geo,fire?SPK.fire:(k%2?SPK.a:SPK.b));s.position.set(x,y,z);s.userData.t=t;s.userData.v=[(Math.random()-.5)*6,2+Math.random()*4,(Math.random()-.5)*6];s.layers.set(1);world.add(s);splatBits.push(s)}}
 // ---- XP is fried chicken on the ground. Walk over it. ----
 function chickenSprite(){if(L2.chkMat)return L2.chkMat;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
  g.save();g.translate(64,64);g.rotate(-.6);const grd=g.createRadialGradient(-6,-8,4,0,0,36);grd.addColorStop(0,'#f2b25a');grd.addColorStop(.6,'#c8762a');grd.addColorStop(1,'#8a4a16');g.fillStyle=grd;g.beginPath();g.ellipse(0,-6,30,22,0,0,6.3);g.fill();g.beginPath();g.ellipse(-14,8,16,13,.3,0,6.3);g.fill();
@@ -7768,8 +7804,8 @@ function chickenTick(t,dt){const C=L2.chickens;if(L2.ringMat)L2.ringMat.opacity=
 function l2Tick(t,dt){if(!L2.on)return;if(window.W3&&W3.on){W3.l2Tick(t,dt);return}
  if(L2.phase==='countdown'){L2.cd-=dt;const e=document.getElementById('cdown');e.style.display='block';e.textContent=L2.cd>0?Math.ceil(L2.cd):'GO!';if(L2.cd<=-.8){e.style.display='none';L2.phase='run';L2.start=t;toast('Survive five minutes. Eat the chicken.')}}
  if(L2.phase==='run'){L2.timer-=dt;if(L2.timer<=0){L2.timer=0;L2.phase='boss';l2BossRise(t)}}
- const tm=document.getElementById('l2time');if(tm){const s=Math.max(0,L2.timer)|0;tm.textContent=L2.phase==='boss'?'BOSS':(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))}document.getElementById('l2hud').style.display=(L2.phase==='boss'||L2.phase==='end'||L2.phase==='w4')?'none':'flex';const kk=document.getElementById('l2kills');if(kk)kk.textContent=L2.kills+' kills';
- if(L2.phase==='run'||L2.phase==='boss'){l2SpawnerTick(t,dt);miniTick(t,dt);akTick(t,dt);bulletsTick(t,dt);chickenTick(t,dt);powerTick(t,dt)}else if(L2.phase==='w4'){akTick(t,dt);bulletsTick(t,dt);chickenTick(t,dt);powerTick(t,dt)}
+ const tm=document.getElementById('l2time');if(tm){const s=Math.max(0,L2.timer)|0;tm.textContent=L2.phase==='boss'?'BOSS':(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'))}document.getElementById('l2hud').style.display=(L2.phase==='boss'||L2.phase==='end')?'none':'flex';const kk=document.getElementById('l2kills');if(kk)kk.textContent=L2.kills+' kills';
+ if(L2.phase==='run'||L2.phase==='boss'){l2SpawnerTick(t,dt);miniTick(t,dt);akTick(t,dt);bulletsTick(t,dt);chickenTick(t,dt);powerTick(t,dt)}
  // lava burns
  const gy=heightAt(heroPos.x,heroPos.z);if(gy<WL+.2&&deadT<=0&&flyY<=gy+1&&!(hero.position.y>gy+1.5)){if(frame%12===0){hurtPlayer(2);floatText(heroPos.x,hero.position.y+3,heroPos.z,'BURNING','#ff8a3a',2)}}
  lavaTick(t,dt);
@@ -7875,7 +7911,7 @@ function buildM16(){const g=new THREE.Group();const blk=new THREE.MeshStandardMa
  m(new THREE.CylinderGeometry(.018,.018,.55,8),grey,0,.01,.5,Math.PI/2);m(new THREE.CylinderGeometry(.045,.045,.3,8),blk,0,.01,.35,Math.PI/2);m(new THREE.BoxGeometry(.03,.07,.03),grey,0,.07,.5);m(new THREE.CylinderGeometry(.022,.02,.09,8),grey,0,.01,.8,Math.PI/2);   // barrel, handguard, front sight, flash hider
  m(new THREE.BoxGeometry(.06,.26,.07),blk,0,-.17,.02);m(new THREE.BoxGeometry(.05,.14,.06),blk,0,-.1,-.16).rotation.x=.4;m(new THREE.BoxGeometry(.07,.09,.34),blk,0,-.01,-.4);m(new THREE.CylinderGeometry(.02,.02,.2,8),grey,0,.02,-.2,Math.PI/2);   // magazine, grip, stock, buffer tube
  g.traverse(o=>o.layers.set(1));return g}
-function petGunsTick(t,dt){if(!L2.on||L2.phase!=='run'&&L2.phase!=='boss'&&L2.phase!=='w3'&&L2.phase!=='w4'||deadT>0||paused)return;try{if(!(window.W4&&W4.on))pickThrow(t,true)}catch(e){}const A=L2.aimA&&t-aimT<.5?L2.aimA:pickAim(80,0,true);if(!A.tgt)return;const petIv=2/Math.max(.5,L2.rate*(L2.rage?1.5:1));const dmg=L2.akDmg*L2.akMul*L2.dmgMul*.1*L2.petMul*(L2.rage?2:1);
+function petGunsTick(t,dt){if(!L2.on||L2.phase!=='run'&&L2.phase!=='boss'&&L2.phase!=='w3'||deadT>0||paused)return;try{pickThrow(t,true)}catch(e){}const A=L2.aimA&&t-aimT<.5?L2.aimA:pickAim(80,0,true);if(!A.tgt)return;const petIv=2/Math.max(.5,L2.rate*(L2.rage?1.5:1));const dmg=L2.akDmg*L2.akMul*L2.dmgMul*.1*L2.petMul*(L2.rage?2:1);
  if(dogG&&dogG.visible&&inv.items.dog&&t-L2.boneT>petIv){L2.boneT=t;const p=new THREE.Vector3(dogS.x,heightAt(dogS.x,dogS.z)+1.1,dogS.z);const m=L2.boneProto||(L2.boneProto=buildBone());const b=m.clone();b.position.copy(p);world.add(b);l2Shot(b,p,A,70,dmg,'bone');mpFx('ps',[0,r2f(p.x),r2f(p.y),r2f(p.z),r2f(A.tgt.x),r2f(A.tgt.y),r2f(A.tgt.z)])}
  if(breadG&&breadG.visible&&inv.items.bread&&t-L2.breadT>petIv&&t-L2.boneT>petIv*.4){L2.breadT=t;const bx=breadG.position.x,bz=breadG.position.z;const p=new THREE.Vector3(bx,heightAt(bx,bz)+2.2,bz);L2.bjN=(L2.bjN|0)+1;const m=L2.bjN%2?(L2.sliceProto||(L2.sliceProto=buildBreadSlice())):(L2.jointProto||(L2.jointProto=buildJointShot()));const b=m.clone();b.position.copy(p);world.add(b);l2Shot(b,p,A,80,dmg,'bread');mpFx('ps',[L2.bjN%2?1:2,r2f(p.x),r2f(p.y),r2f(p.z),r2f(A.tgt.x),r2f(A.tgt.y),r2f(A.tgt.z)]);if(breadG.userData.m16)breadG.userData.m16.rotation.x=-.3+Math.random()*.1}}
 function buildJointShot(){const g=new THREE.Group();const pap=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,.9,10),new THREE.MeshStandardMaterial({color:0xf4f0e6,roughness:.8}));pap.rotation.x=Math.PI/2;g.add(pap);const tip=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0xff6a20,toneMapped:false}));tip.position.z=.46;g.add(tip);g.scale.setScalar(1.6);g.traverse(o=>o.layers.set(1));return g}
@@ -7894,7 +7930,7 @@ function breadW1Tick(t,dt){if(!breadG||!inv.items.bread)return;
  enemies.forEach(e=>{if(e.hp>0)cand(e.x,e.z,h0(e)+1.8)});bombs.forEach(b=>{if(bombAlive(b))cand(b.x,b.z,h0(b)+1.6)});if(boss&&boss.hp>0&&!boss.lava&&!boss.ty)cand(boss.x,boss.z,heightAt(boss.x,boss.z)+(boss.AY||14));
  if(!best)return;L2.breadT=t;const p=new THREE.Vector3(bx,heightAt(bx,bz)+2.2,bz);L2.bjN=(L2.bjN|0)+1;const m=L2.bjN%2?(L2.sliceProto||(L2.sliceProto=buildBreadSlice())):(L2.jointProto||(L2.jointProto=buildJointShot()));const b=m.clone();b.position.copy(p);world.add(b);
  l2Shot(b,p,{tgt:best},80,4*PWR(),'bread');mpFx('ps',[L2.bjN%2?1:2,r2f(p.x),r2f(p.y),r2f(p.z),r2f(best.x),r2f(best.y),r2f(best.z)]);if(breadG.userData.m16)breadG.userData.m16.rotation.x=-.3+Math.random()*.1}
-function l2bTick(t,dt){if(!L2.on)return;if(L2.phase==='run'||L2.phase==='boss'||L2.phase==='w3'||L2.phase==='w4'){jawsTick(t,dt);dropsTick(t,dt);petGunsTick(t,dt);pickTick(t,dt)}
+function l2bTick(t,dt){if(!L2.on)return;if(L2.phase==='run'||L2.phase==='boss'||L2.phase==='w3'){jawsTick(t,dt);dropsTick(t,dt);petGunsTick(t,dt);pickTick(t,dt)}
  if(L2.nukeFlash>0){L2.nukeFlash=Math.max(0,L2.nukeFlash-dt*1.2);document.getElementById('nuke').style.opacity=L2.nukeFlash}
  if(L2.waitUp&&MP.on&&frame%20===0)l2WaitOthers()}
 // ====================== LEVEL 2, PART 3: the hidden battle mech, the Lava Rock boss, the second player's portrait ======================
@@ -8412,7 +8448,7 @@ function rocketsTick(t,dt){const Rk=L2.rockets;for(let i=Rk.length-1;i>=0;i--){c
   if(!boom)for(const m of L2.minis){if(m.hp>0&&Math.hypot(m.x-r.x,m.z-r.z)<4.2){boom=true;break}}
   if(!boom&&boss&&boss.hp>0&&Math.hypot(boss.x-r.x,boss.z-r.z)<(boss.lava?16:9)&&Math.abs(heightAt(boss.x,boss.z)+(boss.lava?20:12)-r.y)<24)boom=true;
   if(boom){rocketBoom(r.x,r.y,r.z,t,r.dmg,r.small?5.5:7,r.fx);world.remove(r.g);Rk.splice(i,1)}}}
-function rocketBoom(x,y,z,t,dmg,rad,fx){const fl=new THREE.Mesh(new THREE.SphereGeometry(rad*.6,10,8),new THREE.MeshBasicMaterial({color:0xffb040,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));fl.position.set(x,y,z);fl.userData={t,life:.3,kind:'ring',op:.9};fl.layers.set(1);world.add(fl);airFx.push(fl);
+function rocketBoom(x,y,z,t,dmg,rad,fx){Astra.hit(x,y,z,0xff9745,rad);const fl=new THREE.Mesh(new THREE.SphereGeometry(rad*.6,10,8),new THREE.MeshBasicMaterial({color:0xffb040,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));fl.position.set(x,y,z);fl.userData={t,life:.3,kind:'ring',op:.9};fl.layers.set(1);world.add(fl);airFx.push(fl);
  for(let k=0;k<6;k++)hitSpark(x,y,z,t,false);{const gy=heightAt(x,z);const rg=new THREE.Mesh(new THREE.TorusGeometry(rad*.5,rad*.09,6,28),new THREE.MeshBasicMaterial({color:0xffd080,transparent:true,opacity:.85,depthWrite:false,toneMapped:false}));rg.rotation.x=Math.PI/2;rg.position.set(x,Math.max(gy,WL)+.3,z);rg.userData={t,life:.42,kind:'ring',op:.85};rg.layers.set(1);world.add(rg);airFx.push(rg)}shake=Math.max(shake,fx?.05:.18);if(fx)return;KBM.src=1;   // another player's rocket: their game deals the damage
  enemies.forEach(e=>{if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<rad+1)damageEnemy(e,dmg,t)});bombs.forEach(b=>{if(bombAlive(b)&&Math.hypot(b.x-x,b.z-z)<rad+1)damageBomb(b,dmg,t)});L2.minis.forEach(m=>{if(m.hp>0&&Math.hypot(m.x-x,m.z-z)<rad+3.6)damageMini(m,dmg,t)});
  if(boss&&boss.hp>0&&Math.hypot(boss.x-x,boss.z-z)<(boss.R?boss.R+5:(boss.lava?18:10)))damageBoss(dmg,t);KBM.src=0}
@@ -8531,7 +8567,7 @@ function mpPortrait(P){const want=MP.hostPeer?(P.peer!==MP.hostPeer?'p2':'b'):''
 function p2HudTick(){const el=document.getElementById('p2');if(!el)return;let P=null;for(const id in MP.players){const q=MP.players[id];if(q.st&&q.g){P=q;break}}
  if(!P||!MP.on){el.style.display='none';return}el.style.display='flex';mpPortrait(P);const im=document.getElementById('p2img');if(P.portrait&&P.portrait!=='x'&&im.src!==P.portrait)im.src=P.portrait;
  const st=P.st;document.getElementById('p2n').textContent=peerZ(P)?'Stinkza':'Stinksheet’O Brown';document.getElementById('p2lv').textContent='LV '+(st.lv|0);{const e=document.getElementById('p2lives');if(e){const h=st.lf===undefined?'':headsHtml(st.lf<0?1:st.lf,st.lf<0);if(e._h!==h){e._h=h;e.innerHTML=h}livesPaint(e,im)}}const hp=st.hpm?clamp(st.hp/st.hpm,0,1):1;document.getElementById('p2hpf').style.width=(hp*100)+'%';document.getElementById('p2hpt').textContent='HP '+(st.hp|0)+' / '+(st.hpm|0)}
-function l2cTick(t,dt,moving,run){if(L2.on&&(L2.phase==='run'||L2.phase==='boss'||L2.phase==='end'||L2.phase==='w3'||L2.phase==='w4')){partsTick(t,dt);mechTick(t,dt,moving,run);rocketsTick(t,dt);golemTick(t,dt)}if(frame%15===0)p2HudTick()}
+function l2cTick(t,dt,moving,run){if(L2.on&&(L2.phase==='run'||L2.phase==='boss'||L2.phase==='end'||L2.phase==='w3')){partsTick(t,dt);mechTick(t,dt,moving,run);rocketsTick(t,dt);golemTick(t,dt)}if(frame%15===0)p2HudTick()}
 // ====================== loop ======================
 const clk=new THREE.Clock();let last=0,frame=0;
 function loop(){requestAnimationFrame(loop);if(!hero)return;const t=clk.getElapsedTime(),dt=Math.min(.05,t-last);last=t;frame++;try{ubQueueTick();lodAdapt(dt);dblCoinsTick(dt)}catch(e){}
@@ -8575,7 +8611,7 @@ function loop(){requestAnimationFrame(loop);if(!hero)return;const t=clk.getElaps
  if(attackQueued){attackQueued=false;playerAttack(t)}
  fishTick(t,dt);if(heroCG){if(F.state==='fight'){heroCG.rotation.x=-.14+Math.sin(t*9)*.05;if(rodG)rodG.rotation.z=-.15+Math.sin(t*6.5)*.28;F.lean=1}else if(F.lean){heroCG.rotation.x=0;F.lean=0}}wheelTick(t);kbmPost(t,dt);
  try{livesTick(t,dt)}catch(e){}try{rejTick(t)}catch(e){}
- if(deadT>0&&!LIVES.out){deadT-=dt;hero.rotation.x=-1.4;if(deadT<=0){playerHP=maxHP();if(window.W4&&W4.on)W4.respawn();else if(window.W3&&W3.on)W3.respawn();else{heroPos.set(0,0,0);try{KEEP.spawnView()}catch(e){}toast('Back in the swamp.')}updateHUD()}}
+ if(deadT>0&&!LIVES.out){deadT-=dt;hero.rotation.x=-1.4;if(deadT<=0){playerHP=maxHP();if(window.W3&&W3.on)W3.respawn();else{heroPos.set(0,0,0);try{KEEP.spawnView()}catch(e){}toast('Back in the swamp.')}updateHUD()}}
  if(performance.now()-hurtT>250)document.getElementById('hurt').style.opacity=0;
  // pet: a chest find that guards you on its own. Anything within 3 tiles (14 units) of you gets chased down and bitten;
  // once that ring is clear it trots back to heel. No commands.
@@ -8604,7 +8640,7 @@ function loop(){requestAnimationFrame(loop);if(!hero)return;const t=clk.getElaps
   if(boss&&boss.hp>0&&!w.hit.has(boss)&&Math.hypot(boss.x-w.x,boss.z-w.z)<14+k*2.5){w.hit.add(boss);damageBoss(w.dmg||10*PWR(),t)}
   bombs.forEach(b=>{if(!bombAlive(b)||w.hit.has(b))return;if(Math.hypot(b.x-w.x,b.z-w.z)<2.2+k*2.5&&Math.abs(h0(b)+1.5-w.y)<(gogo?9:5)*Math.max(1,sizeMul()*.6)){w.hit.add(b);damageBomb(b,w.dmg||10*PWR(),t)}});
   if(w.dmg)(L2.minis||[]).forEach(m=>{if(m.hp>0&&!w.hit.has(m)&&Math.hypot(m.x-w.x,m.z-w.z)<4+k*2.5){w.hit.add(m);damageMini(m,w.dmg,t)}});   if(w.d>14){world.remove(w.g);waves.splice(i,1)}}
- MPFX.ghost=false;KBM.src=0;bossUpdate(t,dt);if(window.W3)W3.tick(t,dt);if(window.W4&&W4.on)W4.tick(t,dt);if(royalAt&&t>=royalAt){royalDrop(t,royalPos[0],royalPos[1]);royalAt=0}royalTick(t,dt);tikiTick(t,dt);mpTick(t,dt);l2PortalTick(t,dt);portalPromptTick();lnLookTick();l2Tick(t,dt);l2bTick(t,dt);breadW1Tick(t,dt);mechXTick(t,dt);regenTick(t,dt);l2cTick(t,dt,moving,sprinting);
+ MPFX.ghost=false;KBM.src=0;bossUpdate(t,dt);if(window.W3)W3.tick(t,dt);if(royalAt&&t>=royalAt){royalDrop(t,royalPos[0],royalPos[1]);royalAt=0}royalTick(t,dt);tikiTick(t,dt);mpTick(t,dt);l2PortalTick(t,dt);portalPromptTick();lnLookTick();l2Tick(t,dt);l2bTick(t,dt);breadW1Tick(t,dt);mechXTick(t,dt);regenTick(t,dt);l2cTick(t,dt,moving,sprinting);
  bombsUpdate(t,dt);
  // projectiles (watermelons)
  KBM.src=1;for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];MPFX.ghost=!!p.ghost;p.life-=dt;p.vy-=14*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.m.rotation.x+=dt*9;let hit=false;
@@ -8656,7 +8692,7 @@ KEEP.tick(t,dt);KEEP.camTick(dt);const BC=bossCam&&boss&&boss.hp>0;if(bossCam&&b
  shake=SET.shake?Math.max(0,shake-dt*2.2):0;const sk=shake*shake;cam.position.set(cx+(rnd()-.5)*sk*1.6,Math.max(cy,heightAt(cx,cz)+1.2)+(rnd()-.5)*sk*1.2,cz+(rnd()-.5)*sk*1.6);if(!BC)KEEP.cam(cam.position);const lookY=hero.position.y+KEEP.camLook()+(L2.mechOn?7.8*MECH_BIG*.75:(gogo?4.4:2.2)*sizeMul()+mechCamE()*(7.8*MECH_BIG*.75-(gogo?4.4:2.2)*sizeMul()))+Math.max(0,-camPitch)*48+(window.W3&&W3.on?W3.lookUp():0);if(BC)cam.lookAt(tx,ty,tz);else cam.lookAt(hero.position.x,lookY,hero.position.z);if(window.W3&&W3.on&&W3.camPost)W3.camPost();kbmCam(dt,lookY,BC);
  if(fpCam&&!BC){hero.visible=false;heroYaw=camYaw+Math.PI;const ey=hero.position.y+(gogo?4.6:2.3)*sizeMul(),ex=hero.position.x,ez=hero.position.z;cam.position.set(ex+(rnd()-.5)*sk*1.6,ey+(rnd()-.5)*sk*1.2,ez+(rnd()-.5)*sk*1.6);cam.lookAt(ex-Math.sin(camYaw)*Math.cos(fpPit),ey-Math.sin(fpPit),ez-Math.cos(camYaw)*Math.cos(fpPit))}
  for(let i=0;i<WIND.length;i++)WIND[i].uTime.value=t;perfTick(dt);
- sun.position.copy(hero.position).addScaledVector(SUN_DIR,150);sun.target.position.copy(hero.position);sun.target.updateMatrixWorld();R.shadowMap.needsUpdate=!(frame&1);
+ sun.position.copy(hero.position).addScaledVector(SUN_DIR,150);sun.target.position.copy(hero.position);sun.target.updateMatrixWorld();R.shadowMap.needsUpdate=SET.quality==='ultra'||!(frame&1);
  if(frame%4===0)updateMap();
  sayTick(t);
  renderFrame()}
@@ -8720,7 +8756,7 @@ function kbmPickAim(range,cone,closest){if(!kbmOn()||bossCam||!hero)return null;
  return {fx:A.fx,fz:A.fz,tgt:null,d:0,p}}
 // ---- the launcher's charged melon: bigger, harder, and it bursts where it lands
 function kbmMelon(p){const c=KBM.k||0;KBM.k=0;if(c>.02){p.c=c;p.m.scale.setScalar(1+c*.9);p.life=3.4}return p}
-function kbmSplash(p,t){const c=p.c,x=p.m.position.x,y=p.m.position.y,z=p.m.position.z,R=3+4*c,D=10*PWR()*(L2.on?L2.fistMul||1:1)*(.5+1.2*c);
+function kbmSplash(p,t){Astra.hit(...p.m.position.toArray(),0x63ffb9,5);const c=p.c,x=p.m.position.x,y=p.m.position.y,z=p.m.position.z,R=3+4*c,D=10*PWR()*(L2.on?L2.fistMul||1:1)*(.5+1.2*c);
  const fl=new THREE.Mesh(new THREE.SphereGeometry(R*.55,10,8),new THREE.MeshBasicMaterial({color:0xff5a7a,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));fl.position.set(x,y,z);fl.userData={t,life:.35,kind:'ring',op:.85};fl.layers.set(1);world.add(fl);airFx.push(fl);
  for(let k=0;k<10;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(.2+rnd()*.2,6,5),new THREE.MeshBasicMaterial({color:k%3?0xf0506e:0x2f8f3a,transparent:true,opacity:.9}));s.position.set(x,y,z);s.userData.t=t;s.userData.v=[(rnd()-.5)*16,4+rnd()*8,(rnd()-.5)*16];world.add(s);splatBits.push(s)}
  const f=(ox,oz)=>Math.max(0,1-Math.hypot(ox-x,oz-z)/R);enemies.forEach(e=>{if(e.hp>0&&f(e.x,e.z)>0)damageEnemy(e,D*(.4+.6*f(e.x,e.z)),t)});bombs.forEach(b=>{if(bombAlive(b)&&f(b.x,b.z)>0)damageBomb(b,D*.8,t)});
@@ -8791,6 +8827,6 @@ loadSettings();buildBaseTextures();buildWorldTextures();initSettingsUI();applySe
 
 </script>
 <script>/* World 3: The Abyssal Realm, loaded from w3/abyss.js (its model from w3/ty0.js … ty7.js) */
-(function(){var v='94093502c1',b=(window.MS_ASSET_BASE||'');function go(u,next){var s=document.createElement('script');s.src=u+'?v='+v;s.onerror=function(){s.remove();if(next)next()};document.body.appendChild(s)}go(b+'w3/abyss.js',function(){go(b+'abyss.js')});go(b+'w4/tower.js',function(){go(b+'tower.js')})})();
+(function(){var v='hd631',b=(window.MS_ASSET_BASE||'');function go(u,next){var s=document.createElement('script');s.src=u+'?v='+v;s.onerror=function(){s.remove();if(next)next()};document.body.appendChild(s)}go(b+'w3/abyss.js',function(){go(b+'abyss.js')})})();
 </script>
 </body></html>

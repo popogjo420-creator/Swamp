@@ -199,32 +199,218 @@ function jagLathe(pts,seg,jit,seed){AB.seed=seed||7;const g=new THREE.LatheGeome
  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const k=Math.round(x*10)+','+Math.round(y*10)+','+Math.round(z*10);let o=m.get(k);if(!o){const r=Math.hypot(x,z);o=r<.01?[1,0]:[1+(srnd()-.5)*jit,(srnd()-.5)*jit*6];m.set(k,o)}P.setXYZ(i,x*o[0],y+o[1],z*o[0])}
  g.computeVertexNormals();return g}
 // ---- the sky: storm clouds, an eclipsed sun with a burning corona, lightning flashes
-function abyssSky(){const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,uniforms:{uT:{value:0},uFlash:{value:0},uDark:{value:0},uRage:{value:0},uWin:{value:0},uEcl:{value:new V3(-.12,.30,-.95).normalize()}},
+function abyssSky(){const mat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,toneMapped:false,uniforms:{uT:{value:0},uFlash:{value:0},uDark:{value:0},uRage:{value:0},uWin:{value:0},uGold:{value:0},uEcl:{value:new V3(-.12,.30,-.95).normalize()}},
  vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;gl_Position.z=gl_Position.w;}',
- // deep space over the Tyrant's realm: dusty nebulae in rust and rose, dark lanes of dust, a sea of stars, the galaxy's bright heart behind his fortress
- // and the eclipse sitting in front of it (it breaks when he falls)
- fragmentShader:'uniform float uT;uniform float uFlash;uniform float uDark;uniform float uRage;uniform float uWin;uniform vec3 uEcl;varying vec3 vW;\n'+
- 'float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n'+
- 'float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1.,0.,0.)),f.x),mix(h3(i+vec3(0.,1.,0.)),h3(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(h3(i+vec3(0.,0.,1.)),h3(i+vec3(1.,0.,1.)),f.x),mix(h3(i+vec3(0.,1.,1.)),h3(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}\n'+
- 'float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}\n'+
- 'vec3 stars(vec3 d,float sc,float th,float sz,float sd){vec3 p=d*sc+sd;vec3 i=floor(p),f=fract(p)-.5;float r=h3(i);if(r<th)return vec3(0.);vec3 o=vec3(h3(i+3.1),h3(i+7.7),h3(i+1.3))-.5;float dd=length(f-o*.6);float b=pow((r-th)/(1.-th),2.2);float tw=.8+.2*sin(uT*(1.3+r*3.)+r*40.);return mix(vec3(1.,.82,.66),vec3(.72,.82,1.),h3(i+5.5))*smoothstep(sz,sz*.15,dd)*b*tw;}\n'+
- 'void main(){vec3 d=normalize(vW-cameraPosition);\n'+
- ' float n=fbm(d*2.1+vec3(0.,uT*.0015,0.)),n2=fbm(d*5.2+vec3(4.,1.,7.)),ln=smoothstep(.42,.74,fbm(d*3.3+vec3(9.,2.,5.)));\n'+
- ' float e=dot(d,uEcl);float band=exp(-pow(dot(d,normalize(vec3(.25,1.,.15)))*2.6,2.));\n'+
- ' vec3 neb=mix(vec3(.05,.022,.017),vec3(.24,.12,.075),smoothstep(.46,.86,n))*smoothstep(.34,.84,n)*(.45+.8*band);\n'+
- ' neb+=vec3(.15,.05,.08)*smoothstep(.58,.94,n2)*.45*(.4+band);neb*=1.-ln*.8;\n'+
- ' float core=exp((e-1.)*3.5)*.05;\n'+
- ' vec3 c=vec3(.004,.003,.004)+neb+vec3(1.,.66,.38)*core*(.65+.45*n);\n'+
- ' c+=stars(d,260.,.80,.30,0.)*1.6+stars(d,120.,.93,.22,11.)*3.4+stars(d,48.,.985,.34,23.)*1.8*(.6+band);\n'+
- ' float an=acos(clamp(e,-1.,1.));float disc=1.-smoothstep(.052,.0545,an);float o=max(an-.053,0.);float ra=atan(dot(d,normalize(cross(uEcl,vec3(0.,1.,0.)))),d.y-uEcl.y*e);float rays=.55+.45*n3(vec3(ra*7.,uT*.08,1.))*n3(vec3(ra*19.,2.,uT*.05));\n'+
- ' float cor=exp(-o*160.)*3.2+exp(-o*34.)*.6*rays+exp(-o*9.)*.12*rays;c+=mix(vec3(1.,.70,.40),vec3(1.,.2,.05),uRage)*cor*(1.-disc)*(1.+uRage*.5);c=mix(c,vec3(0.),disc*(1.-uWin));c+=vec3(1.,.86,.62)*disc*uWin*2.2;\n'+
- ' c+=vec3(.62,.52,.95)*uFlash*(.12+n*.45);c*=1.-.6*uDark;c=mix(c,c*vec3(1.55,.48,.34)+vec3(.035,0.,0.),uRage*.72);c=mix(c,c*1.5+vec3(.07,.055,.04),uWin*.6);\n'+
- ' gl_FragColor=vec4(c,1.);\n#include <encodings_fragment>\n}'});
+ // One sky for both encounters, including the glow released on victory.
+ fragmentShader:`
+ uniform float uT,uFlash,uDark,uRage,uWin,uGold;
+ uniform vec3 uEcl;
+ varying vec3 vW;
+ float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1.,0.,0.)),f.x),mix(h3(i+vec3(0.,1.,0.)),h3(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(h3(i+vec3(0.,0.,1.)),h3(i+vec3(1.,0.,1.)),f.x),mix(h3(i+vec3(0.,1.,1.)),h3(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
+ float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}
+ vec3 stars(vec3 d,float sc,float th,float sz,float sd){
+    vec3 p=d*sc+sd,i=floor(p),f=fract(p)-.5;
+    float r=h3(i);if(r<th)return vec3(0.);
+    vec3 o=vec3(h3(i+3.1),h3(i+7.7),h3(i+1.3))-.5;
+    float dd=length(f-o*.6);
+    float b=pow((r-th)/(1.-th),2.2);
+    float tw=.8+.2*sin(uT*(1.3+r*3.)+r*40.);
+    return mix(vec3(1.,.82,.66),vec3(.67,.8,1.),h3(i+5.5))*(1.-smoothstep(sz*.15,sz,dd))*b*tw;
+ }
+ void main(){
+    vec3 d=normalize(vW-cameraPosition);
+    float n=fbm(d*2.1+vec3(0.,uT*.0015,0.));
+    float n2=fbm(d*5.2+vec3(4.,1.,7.));
+    float lane=fbm(d*3.3+vec3(9.,2.,5.));
+    float e=dot(d,uEcl);
+    float axis=dot(d,normalize(vec3(.25,1.,.15)))*2.6;
+    float band=exp(-axis*axis);
+    float az=atan(d.z,d.x);
+    vec3 low=mix(vec3(.016,.02,.09),vec3(.09,.026,.075),uGold);
+    vec3 high=mix(vec3(.29,.07,.52),vec3(.68,.18,.043),uGold);
+    vec3 neb=mix(low,high,smoothstep(.46,.86,n))*smoothstep(.34,.84,n)*(.45+.8*band);
+    neb+=mix(vec3(.05,.29,.57),vec3(.64,.33,.16),uGold)*smoothstep(.58,.94,n2)*.55*(.4+band);
+    neb*=1.-smoothstep(.42,.74,lane)*.82;
+    float ridge=.26+.09*sin(az*3.+uT*.12)+.055*sin(az*8.-uT*.18)+.14*(n-.5);
+    float dy=d.y-ridge;
+    float veil=exp(-abs(dy)*mix(28.,6.,step(0.,dy)))*smoothstep(.02,.2,d.y);
+    float strand=.47+.22*sin(76.*az+dy*3.+uT)+.22*sin(143.*az-uT*1.35+lane*21.);
+    float variation=.5+.5*sin(az*5.+uT*.23+dy*5.);
+    vec3 silk=mix(vec3(.028,.47,.57),vec3(.46,.075,.85),variation);
+    silk=mix(silk,mix(vec3(1.,.32,.045),vec3(1.,.72,.19),variation),uGold);
+    vec3 c=vec3(.004,.003,.012)+neb+mix(silk,vec3(1.,.6,.25),uWin)*veil*strand*(.26+n2);
+    c+=stars(d,260.,.80,.30,0.)*1.6+stars(d,120.,.93,.22,11.)*3.4+stars(d,48.,.985,.34,23.)*1.8*(.6+band);
+    // A crescent with a thin, tilted dust ring lies behind the eastern islands.
+    vec3 satellite=normalize(vec3(.82,.35,.49));
+    float front=dot(d,satellite);
+    if(front>.89){
+      vec3 east=normalize(cross(satellite,vec3(0.,1.,0.)));
+      vec2 uv=vec2(dot(d,east),dot(d,cross(east,satellite)));
+      uv=mat2(.932,.362,-.362,.932)*uv;
+      float r=length(uv);
+      float z=sqrt(max(.0,.021025-r*r));
+      float lit=max(0.,dot(vec3(uv,z)/.145,normalize(vec3(.92,.32,-.33))));
+      float belt=n2*.58+.24+.12*sin(uv.y*130.+n*13.)+.06*sin(uv.y*470.+n*26.);
+      vec3 tint=mix(vec3(.18,.53,1.),vec3(1.,.65,.24),uGold);
+      vec3 planet=low*.32+tint*(belt*lit+.37*exp(-abs(.144-r)*480.));
+      c=mix(c,planet,1.-smoothstep(.143,.146,r));
+      c+=tint*.07*exp(-abs(.145-r)*88.);
+      float ring=length(uv*vec2(1.,4.4));
+      float dust=smoothstep(.17,.205,ring)*(1.-smoothstep(.24,.32,ring));
+      dust*=1.-.88*smoothstep(.001,.004,.007-abs(ring-.253));
+      c+=tint*dust*(.19+.086*sin(ring*335.)+.044*sin(ring*886.))*(uv.y<0.?1.:smoothstep(.144,.147,r));
+    }
+    c+=mix(vec3(.058,.033,.087),vec3(.18,.065,.032),uGold)*exp(-abs(d.y-.025)*9.)*(.3+n);
+    c+=vec3(1.,.66,.38)*exp((e-1.)*3.5)*.05*(.65+.45*n);
+    if(e>.91){
+      float an=acos(clamp(e,-1.,1.));
+      float disc=1.-smoothstep(.052,.0545,an);
+      float o=max(an-.053,0.);
+      float ra=atan(dot(d,normalize(cross(uEcl,vec3(0.,1.,0.)))),d.y-uEcl.y*e);
+      float rays=.55+.45*n3(vec3(ra*7.,uT*.08,1.))*n3(vec3(ra*19.,2.,uT*.05));
+      float orbit=abs(an-.124-.009*sin(ra*6.+uT*.32)*(1.-uGold));
+      float jewels=pow(max(0.,cos(ra*24.-uT*.5)),18.);
+      c+=vec3(.98,.54,.14)*(exp(-orbit*480.)*(.18+1.5*jewels)+.36*exp(-abs(an-.15)*650.)*step(.35,fract(ra*11.45916)));
+      c+=mix(vec3(.12,.46,.95),vec3(1.,.43,.035),uGold)*exp(-abs(an-.18)*80.)*rays;
+      float cor=exp(-o*160.)*3.2+exp(-o*34.)*.6*rays+exp(-o*9.)*.12*rays;
+      c+=mix(vec3(1.,.70,.40),vec3(1.,.2,.05),uRage)*cor*(1.-disc)*(1.+uRage*.5);
+      float coin=exp(-abs(an-.046)*490.)+.63*exp(-abs(an-.035)*330.)*step(.05,cos(ra*36.-uT*.57));
+      coin+=smoothstep(.035,.045,an)*.1+.05*(1.+sin(ra*2.+uT*.33));
+      c=mix(c,vec3(.96,.55,.08)*coin*uGold,disc*(1.-uWin));
+      c+=vec3(1.,.86,.62)*disc*uWin*2.2;
+    }
+    c+=vec3(.62,.52,.95)*uFlash*(.12+n*.45);
+    c*=1.-.6*uDark;
+    c=mix(c,c*vec3(1.55,.48,.34)+vec3(.035,0.,0.),uRage*.72);
+    c=mix(c,c*1.5+vec3(.07,.055,.04),uWin*.6);
+    gl_FragColor=vec4(c,1.);
+    #include <encodings_fragment>
+ }`});
  const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),mat);m.scale.setScalar(2000);m.frustumCulled=false;m.renderOrder=-1;return m}
+// One set of values drives the atmosphere, material highlights, and floor contact.
+// The camera can approach either boss from all sides. Keep the heraldry behind the
+// silhouette, in world space, so weapons, cover and other players can occlude it.
+const regalia={
+ time:{value:0},gold:{value:0},rage:{value:0},glory:{value:0},charge:{value:0},
+ footL:{value:new THREE.Vector4()},footR:{value:new THREE.Vector4()},
+ centre:new V3(),direction:new V3(),p:new V3()
+};
+function heraldry(parent){
+ const material=new THREE.ShaderMaterial({
+  transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,
+  uniforms:{uTime:regalia.time,uGold:regalia.gold,uRage:regalia.rage,uCharge:regalia.charge,uAlpha:{value:0}},
+  vertexShader:`varying vec2 glyph;
+   void main(){glyph=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 glyph;
+   uniform float uTime,uGold,uRage,uCharge,uAlpha;
+   float arc(float r,float radius,float size){return 1.-smoothstep(size,size+.006,abs(r-radius));}
+   void main(){
+     float r=length(glyph);
+     float a=atan(glyph.y,glyph.x);
+     float t=uTime*.08;
+     float spin=a+t;
+     float tick=abs(fract((a-t)*15.278875)-.5);
+     float tooth=1.-smoothstep(.055,.155,tick);
+     float boundary=arc(r,.705,.0035);
+     float inscription=arc(r,.749,.008)*tooth;
+     float halo=exp(-abs(r-.69)*17.)*.22+exp(-abs(r-.61)*7.)*.06;
+     float interrupted=smoothstep(-.32,-.26,cos(spin*6.));
+     float ring=arc(r,.61,.003)*interrupted;
+     float ray=pow(max(0.,cos(12.*spin)),22.);
+     float blade=abs(fract(spin*1.9098593)-.5);
+     float diamond=abs(r-.748)*8.+blade*8.;
+     float gem=1.-smoothstep(.22,.32,diamond);
+     float diamondEdge=1.-smoothstep(.035,.115,abs(diamond-.7));
+     float rays=ray*exp(-abs(r-.75)*8.)*(1.-smoothstep(.82,.96,r));
+     float f=halo+.62*boundary+inscription*.66+.39*ring+.83*diamondEdge+2.*gem+.69*rays;
+     vec3 shade=mix(vec3(.12,.69,1.),vec3(1.,.09,.04),uRage);
+     shade=mix(shade,vec3(1.,.46,.055),uGold);
+     vec3 edge=mix(vec3(.44,.94,1.),vec3(1.,.92,.51),uGold);
+     vec3 col=mix(shade,edge,clamp(gem+ray*.53+boundary*.17,0.,1.));
+     col*=f*(.87+.13*cos(6.*a+uTime))*(1.+uCharge*.75);
+     gl_FragColor=vec4(col,uAlpha*smoothstep(.39,.53,r)*(1.-smoothstep(.91,.99,r)));
+   }`
+ });
+ const mesh=new THREE.Mesh(new THREE.RingGeometry(.38,1,112),material);
+ mesh.name='Abyss • boss sigil';mesh.visible=false;mesh.layers.set(1);
+ parent.add(mesh);AB.sigil=mesh;
+}
+function stoneLight(mat,ground){
+ const previous=mat.onBeforeCompile,key=mat.customProgramCacheKey();
+ mat.customProgramCacheKey=()=>key+(ground?'|step':'|haze');
+ mat.onBeforeCompile=(sh,renderer)=>{
+   previous.call(mat,sh,renderer);
+   Object.assign(sh.uniforms,{arGold:regalia.gold,arWin:regalia.glory,arLeft:regalia.footL,arRight:regalia.footR});
+   const output='gl_FragColor = vec4( outgoingLight, diffuseColor.a );';
+   const groundSource=`
+      vec2 lp=vCP.xz-arLeft.xz, rp=vCP.xz-arRight.xz;
+      float contact=max(arLeft.w*exp(-dot(lp,lp)*arLeft.y),arRight.w*exp(-dot(rp,rp)*arRight.y));
+      outgoingLight*=1.-contact*.79;
+      outgoingLight*=mix(vec3(.77,.79,.84),vec3(1.,.87,.71),arGold);
+      outgoingLight+=mix(vec3(.055,.19,.31),vec3(.49,.14,.025),arGold)*cyF.g*(.6+arWin*.4);
+   `;
+   const wallSource=`
+      float distanceFog=smoothstep(95.,720.,length(vRP-cameraPosition));
+      float fresnel=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+      vec3 haze=mix(vec3(.064,.108,.244),vec3(.31,.112,.067),arGold);
+      float valley=1.-smoothstep(-20.,120.,vRP.y);
+      float spark=1.-smoothstep(.03,.15,rkCav);
+      outgoingLight*=mix(vec3(.39,.5,.74),vec3(.64,.45,.45),arGold);
+      outgoingLight+=haze*(fresnel*fresnel*.22+valley*.08+spark*.15+arWin*.06);
+      outgoingLight=mix(outgoingLight,haze*(.31+.19*valley),distanceFog*.48);
+   `;
+   sh.fragmentShader='uniform float arGold,arWin;uniform vec4 arLeft,arRight;\n'+sh.fragmentShader.replace(output,'{'+(ground?groundSource:wallSource)+'}\n'+output);
+ };
+}
+function regaliaTick(t,dt){
+ const st=regalia,giant=DG.on,win=AB.sky.material.uniforms.uWin.value;
+ st.time.value=t;
+ st.gold.value+=((giant?1:0)-st.gold.value)*Math.min(1,dt*4);
+ st.rage.value=AB.sky.material.uniforms.uRage.value;
+ st.glory.value=win;
+ AB.sky.material.uniforms.uGold.value=st.gold.value;
+ const gold=st.gold.value;
+ const heat=st.rage.value;
+ const attack=B.st==='trans'||B.st==='attack'||(MX.list.length&&B.st!=='dead');
+ st.charge.value+=((attack?1:0)-st.charge.value)*Math.min(1,dt*6);
+ if(AB.rim){
+   AB.rim.color.setRGB(.27+.73*gold+.22*heat,.77-.22*gold-.24*heat,1.-.81*gold-.32*heat);
+   AB.rim.intensity=1.52+.23*st.charge.value;
+ }
+ hemi.color.setRGB(.39+.35*gold,.49+.06*gold,.84-.43*gold);
+ hemi.groundColor.setRGB(.1+.12*gold,.044+.03*gold,.19-.14*gold);
+ if(AB.fill)AB.fill.color.setRGB(.69+.31*gold,.79,.98-.47*gold);
+ const mesh=AB.sigil;
+ const alive=B.ty&&B.g&&B.g.visible&&B.g.parent;
+ const alpha=!alive?0:B.st==='dead'?1.-sstep(0,1.6,t-B.dead):1;
+ const size=giant?DG.H/44:1;
+ function foot(bone,target){
+   if(!bone||alpha<=0){target.value.w=0;return}
+   bone.getWorldPosition(st.p);
+   const radius=(giant?6.4:4.6)*size;
+   target.value.set(st.p.x,1/(radius*radius),st.p.z,alpha*(1.-sstep(radius*.46,radius*1.8,st.p.y)));
+ }
+ foot(giant?DG.bones.Foot_L:TY.footL,st.footL);
+ foot(giant?DG.bones.Foot_R:TY.footR,st.footR);
+ const anchor=giant?DG.bones.AfroBase:TY.chest;
+ mesh.visible=!!(anchor&&alpha>0);
+ if(!mesh.visible)return;
+ anchor.getWorldPosition(st.centre);
+ if(!giant)st.centre.y+=2.4;
+ const axis=st.direction.subVectors(cam.position,st.centre);
+ const distance=axis.length()/size;
+ axis.normalize();
+ mesh.position.copy(st.centre).addScaledVector(axis,-size*(giant?14:11));
+ mesh.quaternion.copy(cam.quaternion);
+ mesh.scale.setScalar(size*(giant?29:21)*(1.+.1*st.charge.value));
+ const fade=sstep(16,38,distance)*(1.-sstep(220,370,distance));
+ mesh.material.uniforms.uAlpha.value=alpha*fade*(giant?.72:.59)*(B.st==='break'?.4:1.);
+}
 // ---- glowing tears in the sky and along the islands
 function riftMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false,uniforms:{uT:{value:0},uSeed:{value:Math.random()*10}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
- fragmentShader:'uniform float uT;uniform float uSeed;varying vec2 vUv;float h(float x){return fract(sin(x*91.7+uSeed)*43758.5);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}\nvoid main(){float y=vUv.y;float cx=.5+(n1(y*7.+uSeed)-.5)*.34+(n1(y*23.+uSeed*2.)-.5)*.1;float w=(.012+.05*sin(y*3.14159))*(.8+.4*n1(y*13.+uT*1.7));float d=abs(vUv.x-cx);\nfloat core=1.-smoothstep(w*.25,w,d);float glow=exp(-d/(w*3.5+.002))*.8;float a=(core+glow)*smoothstep(0.,.12,y)*(1.-smoothstep(.88,1.,y));vec3 c=mix(vec3(.55,.18,1.),vec3(1.,.85,1.),core);gl_FragColor=vec4(c*a*(1.3+.3*sin(uT*3.+y*20.)),a);}'})}
+ fragmentShader:'uniform float uT;uniform float uSeed;varying vec2 vUv;float h(float x){return fract(sin(x*91.7+uSeed)*43758.5);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}\nvoid main(){float y=vUv.y;float cx=.5+(n1(y*7.+uSeed)-.5)*.34+(n1(y*23.+uSeed*2.)-.5)*.1;float w=(.012+.05*sin(y*3.14159))*(.8+.4*n1(y*13.+uT*1.7));float d=abs(vUv.x-cx);\nfloat core=1.-smoothstep(w*.25,w,d);float glow=exp(-d/(w*3.5+.002))*.8;float a=(core+glow)*smoothstep(0.,.12,y)*(1.-smoothstep(.88,1.,y));vec3 c=mix(vec3(.13,.72,1.),vec3(1.,.85,1.),core);gl_FragColor=vec4(c*a*(1.3+.3*sin(uT*3.+y*20.)),a);}'})}
 // ---- the molten falls pouring off the islands into the abyss
 function fallMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false,uniforms:{uT:{value:0}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -406,7 +592,7 @@ function flameMat(seed){return new THREE.ShaderMaterial({transparent:true,depthW
  ' float x=(p.x-.5)*2.,lick=(w-.5)*.6*p.y;float width=.8*(1.-p.y*.8)+.06;float shape=1.-smoothstep(width*.45,width,abs(x+lick));\n'+
  ' float f=shape*smoothstep(0.,.1,p.y)*clamp((1.-p.y)*1.5+(w-.5)*1.25-p.y*.25,0.,1.);f=clamp(f*1.7-(1.-w)*.6*p.y,0.,1.);\n'+
  ' float tp=f*(1.18-p.y*.75);vec3 c=mix(vec3(.5,.04,0.),vec3(1.,.33,.04),smoothstep(.08,.42,tp));c=mix(c,vec3(1.,.66,.2),smoothstep(.45,.8,tp));c=mix(c,vec3(1.,.93,.75),smoothstep(.86,1.12,tp));\n'+
- ' float a=f*uI;gl_FragColor=vec4(c*a*.8,a*.85);}'})}
+ ' float tongue=.42+.58*smoothstep(.23,.76,w+.2*sin(11.*x+3.*p.y+w*6.));float a=f*uI*tongue;gl_FragColor=vec4(c*a*.71,a*.71);}'})}
 // a soft curl of smoke for the top of a fire (canvas, made once)
 function smokeTex(){if(AB.smokeT)return AB.smokeT;const N=128,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');let sd=31;const rr=()=>(sd=(sd*16807)%2147483647)/2147483647;
  for(let i=0;i<34;i++){const x=N/2+(rr()-.5)*N*.42,y=N/2+(rr()-.5)*N*.42,r=N*(.12+rr()*.2);const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
@@ -436,6 +622,7 @@ function abyssAttachFort(){if(AB.fort||!TY.fort||!AB.G)return;const G=AB.G;
   if(!fm.userData.rock)rockSkin(fm,baked?{s0:300,s1:52,s2:10,amt:.8,nrm:.9,n0:.35,cav:.38,fade:320,
    grade:{vc:1,mean:Math.max(.01,AB.fortMean||.05),k:.3,red:.5,tint:[.06,.036,.03],blood:[.16,.02,.012]},ground:{y0:12,y1:70,s1:9,s2:2.2,k:.88,tint:[.05,.037,.032]},rough:{base:.8,cav:.3,det:.3,k:1},soot:{y0:80,y1:400,k:.6}}:{s0:300,s1:52,s2:10,amt:.8,nrm:.75,cav:.38,fade:320,mapBias:1.6,mapK:.5,nBias:1.0,nClean:[.25,.6,.4,.75],
    grade:{mean:.05,k:.25,lb:4,red:.5,tint:[.06,.036,.03],blood:[.16,.02,.012]},ground:{y0:12,y1:70,s1:9,s2:2.2,k:.88,tint:[.05,.037,.032]},rough:{base:.8,cav:.3,det:.3,k:1},soot:{y0:80,y1:400,k:.6}});
+  if(!fm.userData.abyssHaze){stoneLight(fm,false);fm.userData.abyssHaze=true}
   f.traverse(o=>{o.layers.set(1);if(o.isMesh){o.castShadow=false;o.receiveShadow=true;o.frustumCulled=false}});G.add(f);AB.fort=f;AB.fortM=fm;
   // the same rock, far out in the void: other crags of his realm drifting among the stars
   AB.farF=[];[[-1250,-240,-1050,.9,46],[1450,140,-620,2.4,58],[760,520,-1700,4.0,34],[-1900,320,600,5.6,40]].forEach(([x,y,z,ry,sc])=>{const g=new THREE.Group();const m=new THREE.Mesh(base.geometry,fm);m.position.copy(base.position);m.quaternion.copy(base.quaternion);m.scale.copy(base.scale);m.layers.set(1);m.frustumCulled=false;g.add(m);g.position.set(x,y,z);g.rotation.y=ry;g.scale.setScalar(sc);G.add(g);AB.farF.push({g,y0:y,ph:ry})})}
@@ -450,12 +637,13 @@ function buildAbyss(){
  heightAt=()=>0;PLAYR=AB.R-30;MAPSIZE=440;cam.far=7000;cam.updateProjectionMatrix();   // the fortress and the far islands of rock are far away
  const T=abyssTextures(),M=abyssMats();AB.rockM=rockMaterial(0x8a6a62);AB.lavaM=lavaShaderMat();AB.fallM=fallMat();AB.mats=M;AB.falls=[];AB.rifts=[];AB.fires=[];AB.lights=[];AB.pillars=[];AB.braz=[];
  const G=new THREE.Group();G.name='abyss';world.add(G);AB.G=G;const AR=AB.R;
+ heraldry(G);
  // ---- light: a warm key from behind you (it throws his shadow), the galaxy's heart rims him from behind the fortress, a soft fill from the camera
- SUN_DIR.set(.34,.62,.71).normalize();sun.color.setHex(0xffe0c8);sun.intensity=2.25;hemi.color.setHex(0x9a8890);hemi.groundColor.setHex(0x2a1008);hemi.intensity=.42;
- L2.fogK=.00055;L2.expK=1.0;if(S.fog){S.fog.color.setHex(0x140906);S.fog.density=L2.fogK*((typeof SET!=='undefined'&&SET.fogD)||1)}R.toneMappingExposure=((typeof SET!=='undefined'&&SET.exposure)||1)*L2.expK;
+ SUN_DIR.set(.34,.62,.71).normalize();sun.color.setHex(0xffe0c8);sun.intensity=2.25;hemi.color.setHex(0x879df9);hemi.groundColor.setHex(0x311540);hemi.intensity=.42;
+ L2.fogK=.00055;L2.expK=1.0;if(S.fog){S.fog.color.setHex(0x0f0b26);S.fog.density=L2.fogK*((typeof SET!=='undefined'&&SET.fogD)||1)}R.toneMappingExposure=((typeof SET!=='undefined'&&SET.exposure)||1)*L2.expK;
  AB.sky=abyssSky();S.add(AB.sky);if(typeof sky!=='undefined'&&sky)sky.visible=false;if(typeof water!=='undefined'&&water)water.visible=false;if(typeof waterMesh!=='undefined'&&waterMesh)waterMesh.visible=false;
  try{if(pmrem){const sc=new THREE.Scene();sc.add(AB.sky.clone());if(envRT)envRT.dispose();envRT=pmrem.fromScene(sc);S.environment=envRT.texture}}catch(e){}
- {const L=new THREE.DirectionalLight(0xffd6b4,1.9);L.position.copy(AB.sky.material.uniforms.uEcl.value).multiplyScalar(500);G.add(L);G.add(L.target);AB.rim=L}
+ {const L=new THREE.DirectionalLight(0x76eeff,2.2);L.position.copy(AB.sky.material.uniforms.uEcl.value).multiplyScalar(500);G.add(L);G.add(L.target);AB.rim=L}
  {const F=new THREE.DirectionalLight(0xd8d8ff,.38);G.add(F);G.add(F.target);AB.fill=F}
  AB.fort=null;abyssAttachFort();
  // ---- the paving of the courtyard where you fight (baked flagstones with real depth: c3_terrain.js; the old canvas paving stays as the fallback)
@@ -465,7 +653,7 @@ function buildAbyss(){
    const RR=(AR*1.25).toFixed(1);gm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vLP;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLP=position.xy;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vLP;float eh(float x){return fract(sin(x*127.1)*43758.5453);}float en(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(eh(i),eh(i+1.),f);}').replace('void main() {','void main() {\n{float a=atan(vLP.y,vLP.x)*9.549;float rr=length(vLP)/'+RR+';float nn=en(a)*.55+en(a*2.7+13.)*.3+en(a*7.3+5.)*.15;if(rr>.80+nn*.13)discard;}')};
    gm.customProgramCacheKey=()=>'w3ground'}
-  const gd=new THREE.Mesh(new THREE.CircleGeometry(AR*1.25,160),gm);gd.rotation.x=-Math.PI/2;gd.position.y=.05;gd.receiveShadow=true;gd.layers.set(1);G.add(gd);AB.ground=gd}
+  Astra.surface(gm,3);const gd=new THREE.Mesh(new THREE.CircleGeometry(AR*1.25,160),gm);gd.rotation.x=-Math.PI/2;gd.position.y=.05;gd.receiveShadow=true;gd.layers.set(1);G.add(gd);AB.ground=gd}
  // ---- the Tyrant's rune circle burned into the courtyard (it heats from orange to blood red with the phases) and the wall of force at its edge
  AB.glowM=new THREE.MeshBasicMaterial({map:T.glow,color:0xff7a3a,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});const gl=new THREE.Mesh(new THREE.CircleGeometry(AR*.996,128),AB.glowM);gl.rotation.x=-Math.PI/2;gl.position.y=.12;gl.layers.set(1);G.add(gl);
  AB.barM=barrierMat();const bar=new THREE.Mesh(new THREE.CylinderGeometry(AR-1.5,AR-1.5,34,128,1,true),AB.barM);bar.position.y=17;bar.layers.set(1);G.add(bar);
@@ -517,6 +705,7 @@ function abyssSfx(kind,vol,delay,len0){try{const ac=audioCtx();if(!ac)return;con
  else if(kind==='step'){const len=.3;const s=src(len,(k,l)=>l*Math.pow(1-k,3));chain(s,'lowpass',150,90,len,V*2.6,0)}
  }catch(e){}}
 function abyssTick(t,dt){if(!AB.built)return;
+ regaliaTick(t,dt);
  AB.sky.material.uniforms.uT.value=t;AB.lavaM.uniforms.uT.value=t;if(AB.rockTime)AB.rockTime.value=t;AB.fallM.uniforms.uT.value=t;AB.rifts.forEach(m=>m.material.uniforms.uT.value=t);AB.barM.uniforms.uT.value=t;
  const er=Math.hypot(heroPos.x,heroPos.z);AB.barM.uniforms.uNear.value=sstep(AB.R-45,AB.R-12,er);
  if(AB.fill){const fd=AB._fd||(AB._fd=new V3());cam.getWorldDirection(fd);AB.fill.position.copy(cam.position).addScaledVector(fd,-40);AB.fill.position.y+=30;AB.fill.target.position.copy(cam.position).addScaledVector(fd,80);AB.fill.target.updateMatrixWorld()}
@@ -656,7 +845,7 @@ function abyssStatues(G){try{if(!TY.statueGeo){const D=tyBake('Hurt_3',1.25);if(
    st.rotation.y=Math.atan2(-x,-z);st.castShadow=false;st.receiveShadow=false;st.frustumCulled=true;I.add(st);I.traverse(o=>o.layers.set(1));AB.statues.push(st)})}catch(e){console.warn('World 3: statues',e)}}
 // ---------------------------------------------------------------- SOUND OF THE REALM: a low drone of the void, fire crackling in the braziers, and hooks for recorded sounds
 // The game ships no recordings for World 3, so these are synthesised. Recorded files dropped into w3/audio/ (see W3SND) are used instead when present.
-const W3SND={files:{roar:'roar.mp3',music:'music3.mp3',slam:'slam.mp3',beam:'beam.mp3',meteor:'meteor.mp3',chest:'chest.mp3'},buf:{},tried:false};
+const W3SND={files:{},buf:{},tried:false};
 function sndLoad(){if(W3SND.tried)return;W3SND.tried=true;const ac=audioCtx();if(!ac)return;const base=(typeof W3BASE==='string'?W3BASE:'w3/')+'audio/';
  Object.keys(W3SND.files).forEach(k=>{fetch(base+W3SND.files[k]).then(r=>r.ok?r.arrayBuffer():null).then(b=>b?ac.decodeAudioData(b):null).then(d=>{if(d)W3SND.buf[k]=d}).catch(()=>{})})}
 function sndPlay(k,vol){const b=W3SND.buf[k],ac=audioCtx();if(!b||!ac)return false;const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=vol||1;s.connect(g);g.connect(ac.destination);s.start();return true}
@@ -815,7 +1004,7 @@ function courtyardMat(AR){const B=courtyardBake(),Fz=cyFissures(AR*1.25),RT=rock
    .replace('#include <roughnessmap_fragment>','float roughnessFactor=cyA.a;')
    .replace('#include <normal_fragment_maps>','{vec2 nx=cyN.xy*2.-1.+(cyMn.xy*2.-1.)*cyNear*.55;vec3 nt=vec3(nx,sqrt(max(0.,1.-dot(nx,nx))));vec3 nw=normalize(vec3(nt.x,nt.z,nt.y));normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}')
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float pul=.7+.3*sin(uRT*1.7+vCP.x*.05+vCP.z*.04);totalEmissiveRadiance+=(vec3(1.,.26,.04)*cyF.r*1.1+vec3(.9,.18,.03)*cyF.g*.42)*pul;}')};
- m.customProgramCacheKey=()=>'w3court2'+(pom?'p':'');return m}
+ m.customProgramCacheKey=()=>'w3court2'+(pom?'p':'');stoneLight(m,true);return m}
 // ---- the island sheds: pebbles and grit fall from its belly and the tips of its spires, drops of lava fall burning from its veins, and every few
 // seconds a chunk breaks off its rim and tumbles into the void (seen from the courtyard's edge and in every wide shot)
 function cragFallInit(){if(AB.cragFall||!AB.crag||!AB.G)return;const G=AB.G;const pts=[];const P=AB.crag.mesh.geometry.attributes.position,N=AB.crag.mesh.geometry.attributes.normal;
@@ -1209,11 +1398,19 @@ const FXK={
  glow(x,y,z,s,col,life){fxP({x,y,z,life:life||.4,s0:s*.6,s1:s,c0:col||[1,.7,.4,1],c1:[1,.3,.1,0],kind:0})},
  embers(x,y,z,n,r,col){for(let i=0;i<n;i++){const a=Math.random()*6.28,rr=Math.random()*r;fxP({x:x+Math.cos(a)*rr,y:y+rnd(0,2),z:z+Math.sin(a)*rr,vx:rnd(-2,2),vy:rnd(6,16),vz:rnd(-2,2),life:rnd(1,2.2),s0:rnd(.4,.9),s1:.1,c0:col||[1,.6,.25,1],c1:[1,.2,.05,0],kind:0,drag:.4})}}};
 // a flash of real light at a point (borrowed from the pool)
-function fxLight(x,y,z,col,i0,dist,life){if(!FX.lights.length)return;let best=FX.lights[0];FX.lights.forEach(l=>{if(l.t0<best.t0)best=l});best.t0=now();best.life=life||.5;best.i0=i0;best.L.color.setHex(col);best.L.distance=dist||160;best.L.position.set(x,y,z)}
+function fxLight(x,y,z,col,i0,dist,life){if(i0>=3)Astra.hit(x,y,z,col,Math.min(16,dist*.09));if(!FX.lights.length)return;let best=FX.lights[0];FX.lights.forEach(l=>{if(l.t0<best.t0)best=l});best.t0=now();best.life=life||.5;best.i0=i0;best.L.color.setHex(col);best.L.distance=dist||160;best.L.position.set(x,y,z)}
 // a shockwave ring racing out over the floor
 function fxRing(x,z,r1,col,life,w){const m=new THREE.Mesh(new THREE.RingGeometry(.9,1,96,1),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide,uniforms:{uK:{value:0},uC:{value:new THREE.Color(col||0xffa060)}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'uniform float uK;uniform vec3 uC;varying vec2 vUv;void main(){float r=length(vUv-.5)*2.;float b=1.-smoothstep(0.,.1,abs(r-.95)/.05);float a=b*(1.-uK)*(1.-uK);gl_FragColor=vec4(uC*a*1.8,a);}'}));
+  fragmentShader:`uniform float uK;uniform vec3 uC;varying vec2 vUv;
+  void main(){
+    vec2 p=vUv-.5;float angle=atan(p.y,p.x);float r=length(p)*2.;
+    float ridge=1.-smoothstep(.002,.014,abs(r-.98));
+    float wake=exp(-abs(r-.96)*38.);
+    float streak=pow(max(0.,sin(angle*29.+uK*6.)),5.);
+    float f=(ridge*.8+wake*(.55+streak))*(1.-uK);
+    gl_FragColor=vec4(mix(uC,vec3(1.,.87,.76),ridge*.68),f);
+  }`}));
  m.rotation.x=-Math.PI/2;m.position.set(x,.35,z);m.layers.set(1);m.renderOrder=6;(AB.G||world).add(m);FX.rings.push({m,t0:now(),life:life||.8,r1,w:w||1})}
 // every frame
 function fxTick(t,dt){if(!FX.add)return;FX.t=t;dt=Math.min(dt,.05);
@@ -1225,22 +1422,34 @@ function fxTick(t,dt){if(!FX.add)return;FX.t=t;dt=Math.min(dt,.05);
  FX.lights.forEach(l=>{const k=(t-l.t0)/l.life;l.L.intensity=k>=0&&k<1?l.i0*(1-k)*(1-k):0;if(k>=1)l.L.position.y=-500});
  FX.rings=FX.rings.filter(R=>{const k=(t-R.t0)/R.life;if(k>=1){if(R.m.parent)R.m.parent.remove(R.m);R.m.geometry.dispose();R.m.material.dispose();return false}const r=2+R.r1*(1-Math.pow(1-k,2.2));R.m.scale.set(r,r,1);R.m.material.uniforms.uK.value=k;return true})}
 // ---- an impact, in full: flash, light, shockwave, fire, sparks, dust, smoke (pw: 0.5 small .. 2 enormous)
-function fxImpact(x,z,pw,col){const c=col||0xff8a3a;FXK.glow(x,4*pw,z,40*pw,[1,.75,.45,1],.35);fxLight(x,10*pw,z,c,6*pw,140*pw,.55);fxRing(x,z,40*pw,c,.75);
+function fxImpact(x,z,pw,col){Astra.hit(x,3,z,col||0xff8540,22*pw);const c=col||0xff8a3a;FXK.glow(x,4*pw,z,40*pw,[1,.75,.45,1],.35);fxLight(x,10*pw,z,c,6*pw,140*pw,.55);fxRing(x,z,40*pw,c,.75);
  FXK.fire(x,1,z,Math.round(14*pw),28*pw,9*pw);FXK.sparks(x,2,z,Math.round(22*pw),40*pw);FXK.dust(x,0,z,Math.round(12*pw),18*pw);FXK.smoke(x,2,z,Math.round(6*pw),14*pw)}
 // ---------------------------------------------------------------- TELEGRAPHS, redrawn: a dark-red field, a bright rune-dashed border, and a fill that sweeps out until the blow lands
 // shape 0: round (circle, ring, sector: radius in uv), 1: a strip (uv.y along its length)
-function teleMat(shape,inner){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,side:THREE.DoubleSide,
+function teleMat(shape,inner){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.NormalBlending,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8,side:THREE.DoubleSide,
  uniforms:{uP:{value:0},uT:{value:0},uS:{value:shape||0},uIn:{value:inner||0},uC:{value:new THREE.Color(0xff0c06)},uA0:{value:0},uA1:{value:0}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
  fragmentShader:'uniform float uP;uniform float uT;uniform float uS;uniform float uIn;uniform vec3 uC;uniform float uA0;uniform float uA1;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}\n'+
  'void main(){float d,along,fillv;vec2 p=vUv-.5;\n'+
  ' if(uS<.5){float r=length(p)*2.;d=min(1.-r,uIn>0.?r-uIn:9.);float an=atan(p.y,p.x);along=an*6.;fillv=uIn>0.?(r-uIn)/(1.-uIn):r;if(uA1>uA0){float d0=mod(an-uA0+3.14159,6.28318)-3.14159,d1=mod(uA1-an+3.14159,6.28318)-3.14159;d=min(d,r*sin(clamp(min(d0,d1),0.,1.57)));}}\n'+
  ' else{d=min(min(vUv.x,1.-vUv.x)*4.,min(vUv.y,1.-vUv.y)*12.);along=vUv.y*30.;fillv=vUv.y;}\n'+
- ' if(d<0.)discard;float pulse=.6+.4*sin(uT*(8.+uP*14.));\n'+
- ' float border=1.-smoothstep(.0,.035,d);float dash=step(.45,fract(along*1.5-uT*1.2));float runes=(1.-smoothstep(.04,.06,d))*smoothstep(.035,.045,d)*dash;\n'+
- ' float filled=step(fillv,uP);float lead=(1.-smoothstep(0.,.05,abs(fillv-uP)))*step(.02,uP);float tex=n(vUv*22.+uT*.3)*.5+n(vUv*55.)*.5;\n'+
- ' float a=.16+.08*tex+filled*(.30+.12*tex)+border*(.9*pulse+.35)+runes*.7+lead*.9;vec3 c=mix(uC,vec3(1.,.82,.62),lead*.75+border*.45);if(uP>.85){float fl=.5+.5*sin(uT*40.);a*=1.+fl*.7;c=mix(c,vec3(1.,.95,.85),fl*.5);}\n'+
- ' gl_FragColor=vec4(c*a,a);}'})}
+ ` if(d<0.)discard;
+    // A constant perimeter marks the actual hitbox. The advancing line is
+    // driven by the same attack timer on host and guest, without strobing.
+    float danger=smoothstep(.76,1.,uP);
+    float border=1.-smoothstep(.012,.039,d);
+    float inset=1.-smoothstep(.006,.022,abs(d-.068));
+    float cells=uS<.5?along*.63661977:along*.4;
+    float x=abs(fract(cells)-.5);
+    float teeth=(1.-smoothstep(.013,.033,abs(d-.087-.17*x)))*(1.-smoothstep(.33,.43,x));
+    float filled=1.-smoothstep(uP-.01,uP+.01,fillv);
+    float lead=(1.-smoothstep(.006,.032,abs(fillv-uP)))*smoothstep(.015,.075,uP);
+    float tex=n(vUv*22.+uT*.3)*.5+n(vUv*55.)*.5;
+    float heat=clamp(.44*border+.74*lead+.27*teeth+.27*danger,0.,1.);
+    vec3 c=mix(uC*.87,vec3(1.,.84,.56),heat);
+    c*=1.-inset*.57;
+    float a=.18+.09*tex+filled*(.29+.08*tex)+border*.85+inset*.49+teeth*.7+lead*.66+.1*danger;
+    gl_FragColor=vec4(c,clamp(a,0.,1.));}`})}
 // ---------------------------------------------------------------- HIS WEAPON'S TRAIL: a ribbon of fire following the blade through every swing
 const TRAIL={N:22,mesh:null,hist:[],on:0};
 function trailInit(par){if(TRAIL.mesh&&TRAIL.mesh.parent===par)return;const N=TRAIL.N,g=new THREE.BufferGeometry(),P=new Float32Array(N*2*3),U=new Float32Array(N*2*2),I=[];
@@ -1249,7 +1458,17 @@ function trailInit(par){if(TRAIL.mesh&&TRAIL.mesh.parent===par)return;const N=TR
  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide,uniforms:{uA:{value:0},uT:{value:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.0);}',
   fragmentShader:'uniform float uA;uniform float uT;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}\n'+
-  'void main(){float age=vUv.x;float edge=vUv.y;float q=n(vec2(age*9.-uT*4.,edge*3.));float a=pow(1.-age,1.6)*smoothstep(0.,.35,edge)*(.55+.45*q)*uA;vec3 c=mix(vec3(1.,.25,.05),vec3(1.,.85,.55),pow(edge,3.)*(1.-age));gl_FragColor=vec4(c*a*1.5,a);}'});
+  `void main(){
+    float age=vUv.x;float edge=vUv.y;float q=n(vec2(age*9.-uT*4.,edge*3.));
+    float fire=n(vec2(age*28.-uT*7.,edge*15.+q*4.));
+    float strand=exp(-abs(edge-.78-.09*sin(age*15.+q*4.))*39.);
+    float tip=exp(-abs(.97-edge)*45.);
+    float heat=pow(1.-age,1.35)*smoothstep(0.,.33,edge);
+    float alpha=(.18+fire*.55+q*.38+strand*.55+tip)*heat*uA;
+    vec3 c=mix(vec3(.72,.04,.095),vec3(1.,.51,.085),fire);
+    c+=vec3(.7,.79,.55)*(strand*.85+tip);
+    gl_FragColor=vec4(c,alpha);
+  }`});
  const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.layers.set(1);mesh.renderOrder=6;par.add(mesh);TRAIL.mesh=mesh;TRAIL.hist=[]}
 function trailTick(t,dt,swinging){if(!TRAIL.mesh||!TY.weapon||!TY.hand)return;const W=TY.weapon;
  if(!TY.wTip){const g=W.geometry,P=g.attributes.position;W.updateMatrixWorld(true);const inv=W.matrixWorld.clone().invert(),h=TY.hand.getWorldPosition(new V3()).applyMatrix4(inv);let best=0,bi=0;for(let i=0;i<P.count;i+=2){const dx=P.getX(i)-h.x,dy=P.getY(i)-h.y,dz=P.getZ(i)-h.z,d=dx*dx+dy*dy+dz*dz;if(d>best){best=d;bi=i}}TY.wTip=new V3().fromBufferAttribute(P,bi);TY.wMid=h.clone().lerp(TY.wTip,.4)}
@@ -1262,17 +1481,44 @@ function sheetMat(col,a,speed){return new THREE.ShaderMaterial({transparent:true
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
  fragmentShader:'uniform float uT;uniform float uA;uniform vec3 uC;uniform float uS;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}\n'+
  'void main(){float y=vUv.y;float fade=pow(1.-y,1.8);float s=n(vec2(vUv.x*26.,y*3.-uT*uS*1.6))*.6+n(vec2(vUv.x*61.,y*7.-uT*uS*2.7))*.4;float edge=1.-smoothstep(0.,.08,y);float a=(fade*(.45+.55*s)+edge*.8)*uA;gl_FragColor=vec4(uC*a,a);}'})}
-// the beam laid along the floor: a white-hot core in a violet glow, energy rushing outward along it
-function beamFloorMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide,uniforms:{uT:{value:0},uL:{value:100},uA:{value:1}},
+// The two beams share a material. A fixed bright middle shows the true axis
+// while each side of the double helix advances in the direction of travel.
+function beamFloorMat(giant=false){return new THREE.ShaderMaterial({
+ transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide,
+ uniforms:{uT:{value:0},uL:{value:100},uA:{value:1},uShade:{value:new THREE.Color(giant?0x359aff:0x993cff)}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
- fragmentShader:'uniform float uT;uniform float uL;uniform float uA;varying vec2 vUv;void main(){float ac=abs(vUv.x-.5)*2.;float core=exp(-ac*ac*38.);float glow=exp(-ac*ac*3.5)*(1.-smoothstep(.85,1.,ac));float f=fract(vUv.y*uL/14.-uT*3.4);float st=smoothstep(0.,.08,f)*(1.-smoothstep(.08,.45,f));\n'+
- 'float tip=1.-smoothstep(.93,1.,vUv.y);vec3 c=vec3(.62,.3,1.)*glow+vec3(1.,.92,1.)*core*1.7+vec3(.95,.7,1.)*st*glow*.7;float a=(glow*.75+core)*tip*uA;gl_FragColor=vec4(c*a,a);}'})}
+ fragmentShader:`uniform float uT,uL,uA;uniform vec3 uShade;varying vec2 vUv;
+ void main(){
+   float x=abs(vUv.x-.5)*2.;
+   float core=exp(-x*x*38.);
+   float glow=exp(-x*x*3.5)*(1.-smoothstep(.85,1.,x));
+   float f=vUv.y*uL*.067-uT*3.25;
+   float knot=.5+.5*cos(f*6.2831853);
+   float helix=exp(-abs(x-.49*abs(sin(f*2.0944)))*25.);
+   float tip=1.-smoothstep(.93,1.,vUv.y);
+   vec3 c=uShade*(.6+.58*glow)+vec3(.94,.95,1.)*core*1.17;
+   c+=mix(uShade,vec3(1.),.68)*(helix*.84+knot*glow*.39);
+   float a=(glow*.56+core+helix*.62)*tip*uA;
+   gl_FragColor=vec4(c,a);
+ }`})}
 // a black star's accretion disk: a swirl of violet fire around a white-hot rim
 function diskMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide,uniforms:{uT:{value:0},uA:{value:1}},
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
  fragmentShader:'uniform float uT;uniform float uA;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}\n'+
- 'void main(){vec2 p=vUv-.5;float r=length(p)*2.;if(r>1.)discard;float a=atan(p.y,p.x);float sw=n(vec2(a*3.+r*6.-uT*2.4,r*5.))*.65+n(vec2(a*7.-uT*3.1,r*11.))*.35;float rim=exp(-pow((r-.36)/.035,2.));float body=smoothstep(.32,.42,r)*(1.-smoothstep(.55,1.,r));\n'+
- 'vec3 c=vec3(.55,.2,.95)*body*(.4+.9*sw)+vec3(1.,.9,1.)*rim*1.6;float al=(body*(.35+.6*sw)+rim)*uA;gl_FragColor=vec4(c*al,al);}'})}
+ `void main(){
+   vec2 p=vUv-.5;float r=length(p)*2.;
+   if(r>1.)discard;
+   float a=atan(p.y,p.x);
+   float sw=n(vec2(a*3.+r*6.-uT*2.4,r*5.))*.65+n(vec2(a*7.-uT*3.1,r*11.))*.35;
+   float v=(r-.36)/.035;
+   float rim=exp(-v*v);
+   float body=smoothstep(.32,.42,r)*(1.-smoothstep(.55,1.,r));
+   float filament=pow(.5+.5*sin(a*5.+12.*sw+r*50.-uT*6.),6.);
+   vec3 c=mix(vec3(.43,.12,.9),vec3(.23,.65,1.),filament)*body*(.5+.84*sw);
+   c+=vec3(1.,.9,1.)*rim*1.6;
+   float al=(body*(.33+.51*sw+.4*filament)+rim)*uA;
+   gl_FragColor=vec4(c*al,al);
+ }`})}
 
 // ---------------------------------------------------------------- THE TYRANT'S POWERS
 // Big telegraphed attacks that play out the same on every screen. The host starts a power with its parameters (seeded and rounded);
@@ -1977,16 +2223,17 @@ function rewardOpen(t){RW.opened=true;RW.openT=t;const c=RW.chest;abyssSfx('boom
 // ---- your numbers, the reward, and what next
 function rewardPanel(got){let el=$('w3rw');if(!el){el=document.createElement('div');el.id='w3rw';el.style.cssText='position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(20,6,4,.55),rgba(0,0,0,.82));opacity:0;transition:opacity .6s';document.body.appendChild(el)}
  const name=k=>{if(k==='me'){if(MP.client){const h=MP.players&&MP.hostPeer&&MP.players[MP.hostPeer];return (h&&h.name?h.name:'Host')+' (host)'}return (MP.name||'You')+(MP.on?' (host)':'')}const p=MP.players&&MP.players[k];return p?(p.name||'Player'):(k===MP.me?(MP.name||'You'):'Player')};
- const th=B.threat||{},tot=Object.values(th).reduce((a,b)=>a+(+b||0),0)||1;const rows=Object.keys(th).sort((a,b)=>th[b]-th[a]).map(k=>'<tr><td>'+name(k)+'</td><td style="text-align:right">'+Math.round(th[k]).toLocaleString()+'</td><td style="text-align:right;color:#ffcf6a">'+Math.round(th[k]/tot*100)+'%</td></tr>').join('');
+ const th=B.threat||{},tot=Object.values(th).reduce((a,b)=>a+(+b||0),0)||1;const rows=Object.keys(th).sort((a,b)=>th[b]-th[a]).map(k=>'<tr><td>'+String(name(k)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</td><td style="text-align:right">'+Math.round(th[k]).toLocaleString()+'</td><td style="text-align:right;color:#ffcf6a">'+Math.round(th[k]/tot*100)+'%</td></tr>').join('');
  const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');const P=progLoad().w3||{};
  const rw=got==='crown'?'<div style="font-size:54px">👑</div><div class="rwn">THE ABYSSAL CROWN</div><div class="rwd">It is on your head now. Find it in your inventory to take it off.</div><div class="rwt">TITLE UNLOCKED · ☠ TYRANT SLAYER</div>':got==='ember'?'<div style="font-size:54px">🔥</div><div class="rwn">THE VOID EMBER</div><div class="rwd">A spark of the abyss now orbits you. Wear it or not from your inventory.</div>':'<div style="font-size:40px">✨</div><div class="rwn">THE CHEST HOLDS ONLY GLORY</div><div class="rwd">You have already taken everything he had.</div>';
  const host=!MP.on||!MP.client;
- el.innerHTML='<div class="qbox" style="width:min(560px,94vw);text-align:center;border:2px solid #b5481e;background:linear-gradient(#1c0d0a,#0c0605);box-shadow:0 0 60px rgba(255,80,20,.35)"><style>#w3rw .rwn{font:900 26px Bangers,Impact,sans-serif;letter-spacing:.06em;color:#ffd27a;margin:4px 0}#w3rw .rwd{color:#e8d2c0;font-size:13px}#w3rw .rwt{margin-top:8px;font:800 12px system-ui;letter-spacing:.24em;color:#ff9a4a}#w3rw table{width:100%;margin:10px 0;color:#f2e2d0;font-size:13px;border-collapse:collapse}#w3rw td{padding:3px 6px;border-bottom:1px solid rgba(255,120,60,.18)}#w3rw .st{display:flex;justify-content:space-around;margin:8px 0;color:#f2e2d0;font-size:12px}#w3rw .st b{display:block;font:900 22px Bangers,Impact,sans-serif;color:#ffcf6a}#w3rw button{margin:6px}</style>'+
-  '<h2 style="margin:0 0 6px;color:#ff7a3a">NAGROCK HAS FALLEN</h2>'+rw+
+ el.innerHTML='<div class="qbox w3laurel" role="dialog" aria-labelledby="w3victory">'+
+  '<div class="w3chapter">THE ABYSS &nbsp; · &nbsp; BOSS 1 OF 2</div>'+
+  '<h2 id="w3victory">NAGROCK HAS FALLEN</h2>'+rw+
   '<div class="st"><div><b>'+mm(RW.dur||0)+'</b>fight time</div><div><b>'+(DUEL.perfects|0)+'</b>perfect dodges</div><div><b>'+(DUEL.wpHits|0)+'</b>weak-point hits</div><div><b>'+(DUEL.shots?Math.round(DUEL.hits/DUEL.shots*100):0)+'%</b>accuracy</div><div><b>'+(MX.stats.hits|0)+'</b>hits taken</div><div><b>'+(RW.deaths|0)+'</b>falls</div></div>'+
-  '<table><tr><td style="color:#ff9a4a">DAMAGE</td><td></td><td></td></tr>'+rows+'</table>'+
+  '<table><thead><tr><th>Player</th><th>Damage</th><th>Share</th></tr></thead>'+rows+'</table>'+
   '<div class="rwd">Victories: '+(P.wins|0)+(P.best?' · best time '+mm(P.best):'')+'</div>'+
-  '<div>'+(host?'<button type="button" id="w3again">⚔ Fight him again</button>'+(typeof window.dblLoad==='function'?'<button type="button" id="w3dbl">💰 Fight Da Nag Dabloon</button>':''):'<p class="note">The host can start another fight'+(typeof window.dblLoad==='function'?', or call Da Nag Dabloon.':'.')+'</p>')+'<button type="button" id="w3home">Back to the swamp</button><button type="button" id="w3stay">Stay a while</button></div></div>';
+  '<div class="w3actions">'+(host?(typeof window.dblLoad==='function'?'<button type="button" id="w3dbl">Fight Da Nag Dabloon &nbsp; ›</button>':'')+'<button type="button" id="w3again">Rematch Nagrock</button>':'<p class="note">The host can start another fight'+(typeof window.dblLoad==='function'?', or call Da Nag Dabloon.':'.')+'</p>')+'<button type="button" id="w3home">Back to the swamp</button><button type="button" id="w3stay">Stay in the Abyss</button></div></div>';
  requestAnimationFrame(()=>{el.style.opacity=1});el.style.pointerEvents='auto';
  const a=$('w3again');if(a)a.onclick=()=>{rewardHide();W3.replay(false)};const db=$('w3dbl');if(db)db.onclick=()=>{rewardHide();if(W3.dblStart)W3.dblStart(false)};$('w3home').onclick=()=>location.reload();$('w3stay').onclick=()=>rewardHide()}
 function rewardHide(){const el=$('w3rw');if(el){el.style.opacity=0;el.style.pointerEvents='none';setTimeout(()=>{if(el.style.opacity==='0')el.remove()},700)}}
@@ -2276,7 +2523,7 @@ function projTick(t,dt){DUEL.proj=DUEL.proj.filter(p=>{
   if(!hit&&(Math.hypot(np.x,np.z)>AB.R+60||t-p.t0>p.life)){world.remove(p.m);return false}
   if(hit){melonImpact(hit,p,hq,hwp,hen,t);world.remove(p.m);return false}
   p.prev.copy(np);p.m.position.copy(np);return true})}
-function melonImpact(at,p,q,wp,en,t){const big=p.big,onBody=!!(q||wp);
+function melonImpact(at,p,q,wp,en,t){Astra.hit(at.x,at.y,at.z,wp?0xffd248:0xff4089,p.big?12:6);const big=p.big,onBody=!!(q||wp);
  // far from the camera a burst grows, so it still reads on screen (a hit at seventy paces is as clear as one at twenty)
  const vk=clampN(cam.position.distanceTo(at)/32,1,2.6),pw=(big?.7+p.charge*.9:.3)*vk;
  // juice, rind and seeds
@@ -2627,6 +2874,7 @@ function dgClone(P){if(!P||!P.root)return null;const c=P.root.clone(true);const 
 function dgBuild(P){const C=dgClone(P);if(!C||!C.mesh)return false;const root=C.root,mesh=C.mesh;
  DG.s=DG.H/P.h;root.scale.setScalar(DG.s);
  mesh.material=mesh.material.clone();mesh.material.emissive=new THREE.Color(0x1a1206);mesh.frustumCulled=false;mesh.castShadow=true;mesh.receiveShadow=true;
+ rimGlow(mesh.material,0xffaa34,3.6,.39);
  DG.bones={};DG.rest={};DG.restP={};root.traverse(o=>{o.layers.set(1);if(o.isBone){DG.bones[o.name]=o;DG.rest[o.name]=o.quaternion.clone();DG.restP[o.name]=o.position.clone()}});
  const g=new THREE.Group();g.add(root);world.add(g);DG.root=g;DG.mesh=mesh;DG.P=P;
  DG.mx=new THREE.AnimationMixer(root);DG.act={};for(const n in P.clips)DG.act[n]=DG.mx.clipAction(P.clips[n]);DG.cur=null;DG.curName='';return true}
@@ -2824,20 +3072,23 @@ function dgDeadTick(t){const k=t-DG.deadT;
  if(k>2.2&&k<9&&frame%3===0){const c=dgBoneW('Spine',new V3());dgCoinShower(c.x+rnd(-25,25),rnd(4,20),c.z+rnd(-25,25),6)}
  if(k>3){ENV.win=sstep(3,8,k);const U=AB.sky&&AB.sky.material.uniforms;if(U&&U.uWin)U.uWin.value=ENV.win;skyDark(0)}
  if(k>5.5&&!DG.panelDone){DG.panelDone=true;dgPanel()}}
-// ---- his end screen: your numbers, and what next (fight him again, back to the swamp, stay, or the tower when it exists)
+// The giant completes the campaign. Replay is host-only, leaving is local.
 function dgPanel(){let el=$('w3dg');if(!el){el=document.createElement('div');el.id='w3dg';el.style.cssText='position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(30,20,4,.55),rgba(0,0,0,.82));opacity:0;transition:opacity .6s';document.body.appendChild(el)}
  const name=k=>{if(k==='me'){if(MP.client){const h=MP.players&&MP.hostPeer&&MP.players[MP.hostPeer];return (h&&h.name?h.name:'Host')+' (host)'}return (MP.name||'You')+(MP.on?' (host)':'')}const p=MP.players&&MP.players[k];return p?(p.name||'Player'):(k===MP.me?(MP.name||'You'):'Player')};
- const th=B.threat||{},tot=Object.values(th).reduce((a,b)=>a+(+b||0),0)||1;const rows=Object.keys(th).sort((a,b)=>th[b]-th[a]).map(k=>'<tr><td>'+name(k)+'</td><td style="text-align:right">'+Math.round(th[k]).toLocaleString()+'</td><td style="text-align:right;color:#ffcf6a">'+Math.round(th[k]/tot*100)+'%</td></tr>').join('');
- const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');const P=progLoad().w3||{};const host=!MP.on||!MP.client;const tower=!!(window.W4&&typeof window.W4.enter==='function');
- el.innerHTML='<div class="qbox" style="width:min(560px,94vw);text-align:center;border:2px solid #d9a425;background:linear-gradient(#1f1606,#0c0904);box-shadow:0 0 60px rgba(255,190,40,.35)"><style>#w3dg .st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}#w3dg .st div{background:rgba(255,255,255,.05);border-radius:8px;padding:6px;color:#e8d8b8;font-size:11px}#w3dg .st b{display:block;font:900 20px Bangers,Impact,sans-serif;color:#ffd27a;letter-spacing:.04em}#w3dg table{width:100%;margin:10px 0;color:#f2e2d0;font-size:13px;border-collapse:collapse}#w3dg td{padding:3px 6px;border-bottom:1px solid rgba(255,255,255,.08)}#w3dg button{margin:6px 4px 0}#w3dg .rwd{color:#e8d2c0;font-size:13px}</style>'+
-  '<h2 style="margin:0 0 6px;color:#ffd27a;font:900 30px Bangers,Impact,sans-serif;letter-spacing:.06em">DA NAG DABLOON HAS FALLEN</h2><div style="font-size:46px">💰</div><div class="rwd">The coin flipped. Heads: you win.</div>'+
+ const th=B.threat||{},tot=Object.values(th).reduce((a,b)=>a+(+b||0),0)||1;const rows=Object.keys(th).sort((a,b)=>th[b]-th[a]).map(k=>'<tr><td>'+String(name(k)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</td><td style="text-align:right">'+Math.round(th[k]).toLocaleString()+'</td><td style="text-align:right;color:#ffcf6a">'+Math.round(th[k]/tot*100)+'%</td></tr>').join('');
+ const mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');const P=progLoad().w3||{};const host=!MP.on||!MP.client;
+ el.innerHTML='<div class="qbox w3laurel" role="dialog" aria-labelledby="w3finish">'+
+  '<div class="w3chapter">CAMPAIGN COMPLETE &nbsp; · &nbsp; 3 / 3</div>'+
+  '<h2 id="w3finish">THE ABYSS IS FREE</h2>'+
+  '<div class="w3cleared">Nagrock &amp; Da Nag Dabloon defeated</div>'+
+  '<div class="w3seal" aria-hidden="true">✦</div><div class="rwd">The coin flipped. Heads, you win.</div>'+
   '<div class="st"><div><b>'+mm(DG.dur||0)+'</b>fight time</div><div><b>'+(DUEL.wpHits|0)+'</b>weak-point hits</div><div><b>'+(DUEL.shots?Math.round(DUEL.hits/DUEL.shots*100):0)+'%</b>accuracy</div><div><b>'+(MX.stats.dodges|0)+'</b>dodges</div><div><b>'+(MX.stats.hits|0)+'</b>hits taken</div><div><b>'+(RW.deaths|0)+'</b>falls</div></div>'+
-  '<table><tr><td style="color:#ffcf6a">DAMAGE</td><td></td><td></td></tr>'+rows+'</table>'+
+  '<table><thead><tr><th>Player</th><th>Damage</th><th>Share</th></tr></thead>'+rows+'</table>'+
   '<div class="rwd">Giants felled: '+(P.dbl|0)+(P.dblBest?' · best time '+mm(P.dblBest):'')+'</div>'+
-  '<div>'+(tower?'<button type="button" id="w3dgtower">🧱 Climb Da Nag Dabloon\'s Tower</button>':'')+(host?'<button type="button" id="w3dgagain">💰 Fight him again</button>':'<p class="note">The host can start another fight.</p>')+'<button type="button" id="w3dghome">Back to the swamp</button><button type="button" id="w3dgstay">Stay a while</button></div></div>';
+  '<div class="w3actions">'+(host?'<button type="button" id="w3dgagain">Rematch Da Nag Dabloon</button>':'<p class="note">The host can start another fight.</p>')+'<button type="button" id="w3dghome">Back to the swamp</button><button type="button" id="w3dgstay">Stay in the Abyss</button></div></div>';
  requestAnimationFrame(()=>{el.style.opacity=1});el.style.pointerEvents='auto';
  const a=$('w3dgagain');if(a)a.onclick=()=>{dgPanelHide();W3.dblStart(false)};$('w3dghome').onclick=()=>location.reload();$('w3dgstay').onclick=()=>dgPanelHide();
- const tw=$('w3dgtower');if(tw)tw.onclick=()=>{dgPanelHide();try{window.W4.enter()}catch(e){console.warn('tower',e)}}}
+}
 function dgPanelHide(){const el=$('w3dg');if(el){el.style.opacity=0;el.style.pointerEvents='none';setTimeout(()=>{if(el.style.opacity==='0')el.remove()},700)}}
 // ---------------------------------------------------------------- HIS POWERS (the same broadcast as Nagrock's: the host picks the numbers, every screen builds the same thing)
 // the rocks a blow throws up (debris(m,...) from the powers): they fly, bounce and vanish
@@ -2858,17 +3109,24 @@ function dgCoinMesh(r,th){const geo=new THREE.CylinderGeometry(r,r,th,48,1);cons
 function dgBallMat(c1,c2){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide,uniforms:{uT:{value:0},uA:{value:1},uC1:{value:new THREE.Color(c1)},uC2:{value:new THREE.Color(c2)}},
  vertexShader:'varying vec3 vN;varying vec3 vV;varying vec3 vP;void main(){vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.0);vV=normalize(-mv.xyz);vP=position;gl_Position=projectionMatrix*mv;}',
  fragmentShader:'uniform float uT;uniform float uA;uniform vec3 uC1;uniform vec3 uC2;varying vec3 vN;varying vec3 vV;varying vec3 vP;float h(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+
- 'void main(){float fr=1.-abs(dot(normalize(vN),normalize(vV)));float sw=n(vP*3.+vec3(0.,uT*1.7,uT*.9))*.6+n(vP*7.-vec3(uT*2.3,0.,uT*1.1))*.4;float core=pow(1.-fr,2.2);vec3 c=mix(uC1,uC2,fr)*(.55+.9*sw)+vec3(1.)*core*.55+uC2*pow(fr,3.)*1.6;float a=(.35+.65*fr)*(.6+.5*sw)*uA;gl_FragColor=vec4(c*a,a);}'})}
+ `void main(){
+   float fr=clamp(1.-abs(dot(normalize(vN),normalize(vV))),0.,1.);
+   float sw=n(vP*3.+vec3(0.,uT*1.7,uT*.9))*.6+n(vP*7.-vec3(uT*2.3,0.,uT*1.1))*.4;
+   float core=pow(1.-fr,2.2);
+   float arc=exp(-abs(sw-.5)*45.);
+   float charge=pow(max(0.,cos(vP.y*17.+sw*22.-uT*3.)),6.);
+   vec3 c=mix(uC1,uC2,fr)*(.5+.76*sw)+vec3(1.)*core*.55+uC2*pow(fr,3.)*1.4;
+   c+=mix(uC2,vec3(1.),.52)*(.6*charge+arc)*.7;
+   float a=(.32+.57*fr)*(.65+.44*sw)*uA;
+   gl_FragColor=vec4(c*a,a);
+ }`})}
 function dgBall(m,r,c1,c2){const g=new THREE.Group();const o=new THREE.Mesh(new THREE.SphereGeometry(1,40,28),dgBallMat(c1,c2));g.add(o);const core=new THREE.Mesh(new THREE.SphereGeometry(.55,24,16),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));g.add(core);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.glare,color:c2,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));sp.scale.setScalar(4.2);g.add(sp);g.scale.setScalar(Math.max(.01,r));g.traverse(c=>c.layers.set(1));fx(m,g);g.userData.o=o;return g}
 // motes of energy streaming into a point from all around
 function dgMotes(x,y,z,n,R,col,spd){for(let i=0;i<n;i++){const a=Math.random()*6.283,e=rnd(-.3,1),d=rnd(R*.6,R),px=x+Math.cos(a)*Math.cos(e)*d,py=Math.max(2,y+Math.sin(e)*d),pz=z+Math.sin(a)*Math.cos(e)*d,T=d/(spd||90);
   fxP({x:px,y:py,z:pz,vx:(x-px)/T,vy:(y-py)/T,vz:(z-pz)/T,life:T,s0:rnd(.8,1.6),s1:.4,c0:col||[.6,.85,1,1],c1:[1,1,1,0],kind:2,stretch:1.4})}}
 // the floor beam, blue and white (the Kamehameha), and the drilling beam's spiral
-function dgFloorMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,side:THREE.DoubleSide,uniforms:{uT:{value:0},uL:{value:100},uA:{value:1}},
- vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
- fragmentShader:'uniform float uT;uniform float uL;uniform float uA;varying vec2 vUv;void main(){float ac=abs(vUv.x-.5)*2.;float core=exp(-ac*ac*30.);float glow=exp(-ac*ac*3.)*(1.-smoothstep(.85,1.,ac));float f=fract(vUv.y*uL/16.-uT*3.8);float st=smoothstep(0.,.08,f)*(1.-smoothstep(.08,.45,f));\n'+
- 'float tip=1.-smoothstep(.93,1.,vUv.y);vec3 c=vec3(.25,.6,1.)*glow+vec3(.95,.98,1.)*core*1.8+vec3(.7,.9,1.)*st*glow*.7;float a=(glow*.8+core)*tip*uA;gl_FragColor=vec4(c*a,a);}'})}
+function dgFloorMat(){return beamFloorMat(true)}
 function dgHelix(len,R,turns){const pts=[];const N=turns*24;for(let i=0;i<=N;i++){const f=i/N,a=f*turns*6.283;pts.push(new V3(Math.cos(a)*R,Math.sin(a)*R,f*len))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),N,.32,6,false)}
 // his punch: a fist the size of a car comes down in front of him
 MXD.dgpunch={dg:1,dur:2.1,cd:3,blocking:true,
@@ -3082,7 +3340,7 @@ RW.deaths=(RW.deaths|0)+1;toast('The abyss spits you back out.')};
 // presence: which phase I am in (late joiners follow the host in)
 W3.pres=function(){return {s:W3.seq,ph:W3.ph,h:W3.hph||'',d:W3.duelPres?W3.duelPres():null}};
 W3.peers=function(host){const w=host&&host.presence&&host.presence.w3;if(!w||!MP.client)return;W3.hostHph=w.h||'';
- if(!W3.on&&L2.on&&!W3.cine&&!(window.W4&&W4.on)&&!(host.presence&&host.presence.w4)){W3.enter(true)}};   // never back into the realm once the tower is on (a slow guest saw the host's last realm presence after the tower took him)
+ if(!W3.on&&L2.on&&!W3.cine){W3.enter(true)}};   // never back into the realm once the tower is on (a slow guest saw the host's last realm presence after the tower took him)
 // the host's snapshot of the Tyrant
 const STN=['fall','land','idle','attack','turn','hurt','dead','mech','trans','break'];
 W3.snap=function(){if(!B.ty||!TY.g)return null;const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
@@ -3131,7 +3389,7 @@ W3.skipTo=function(){if(W3.on){toast('You are already in the realm');return}if(M
  if(!L2.on){try{toggleSettings(false)}catch(e){}L2.phase='choose';startL2('hard')}toast('To the Abyssal Realm…');go()};
 {const b=$('skip3btn');if(b){b.onpointerdown=e=>e.stopPropagation();b.onclick=()=>W3.skipTo()}}
 // queue events
-W3.ev=function(ev){if(ev.k==='w3go'){if(!W3.on&&L2.on&&!(window.W4&&W4.on))W3.enter(true)}else if(ev.k==='w3end'){if(L2.on&&!L2.ended&&!W3.on&&typeof l2End==='function')l2End(true)}else if(ev.k==='w3again'){if(W3.on)W3.replay(true)}else if(ev.k==='w3fin'){if(W3.on)finisherStart(true,ev.p)}};
+W3.ev=function(ev){if(ev.k==='w3go'){if(!W3.on&&L2.on)W3.enter(true)}else if(ev.k==='w3end'){if(L2.on&&!L2.ended&&!W3.on&&typeof l2End==='function')l2End(true)}else if(ev.k==='w3again'){if(W3.on)W3.replay(true)}else if(ev.k==='w3fin'){if(W3.on)finisherStart(true,ev.p)}};
 // attack counters are logged on the host so clients can follow
 const _startAttack=startAttack;
 startAttack=function(n,t,tp){B.an=(B.an|0)+1;return _startAttack(n,t,tp)};
