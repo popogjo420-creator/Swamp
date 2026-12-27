@@ -18,6 +18,6 @@ WASD moves, Space jumps, F opens doors and portals, left click attacks, right cl
 
 The browser renderer is Three.js r128. astra.js adds world-space surface shaders, particles, trails and attack effects. The Abyss sky and telegraphs are in w3/abyss.js. The original sound and models are included. Google Fonts is optional. Serve the game over HTTP or HTTPS so the model files load.
 
-High HD loads detailed 1024 px surfaces and applies a sharpening pass. Ultra HD adds contact shading, supersampling and 4096 px shadows on supported devices. Use Auto on slower machines. The terrain renderer is in landscape-hd.js, the post-processing and map loader are in hd.js, and hd.css styles the menus. Keep hd/, vendor/, cover.png, vista.svg and the three world asset folders in place.
+Ultra HD is the only preset. It uses 1024 px surfaces, sharpening, contact shading, supersampling and 4096 px shadows on supported devices. Older quality preferences are ignored. Render resolution stays fixed at the Ultra profile for the current viewport, with a 9.4 megapixel budget. The terrain renderer is in landscape-hd.js, the post-processing and map loader are in hd.js, and hd.css styles the menus. Keep hd/, vendor/, cover.png, vista.svg and the three world asset folders in place.
 
 Both player models use the same standing height at matching level and power state. The main game, remote avatars, cinematics and finishers share this scale. Their silhouettes and animated poses are intentionally different.
