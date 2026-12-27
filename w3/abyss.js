@@ -1116,7 +1116,10 @@ W3.enter=function(fromNet){if(W3.on)return;try{normalForm()}catch(e){}W3.on=true
 const CV={};
 function buildCave(){if(CV.scene)return;const sc=new THREE.Scene();sc.fog=new THREE.FogExp2(0x1a0e08,.018);sc.background=new THREE.Color(0x060403);sc.environment=S.environment;
  const dl=new THREE.DirectionalLight(0xffd8b0,.55);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});dl.position.set(4,18,6);sc.add(dl);sc.add(dl.target);CV.dl=dl;
- sc.add(new THREE.HemisphereLight(0x9a7a60,0x221008,.85));
+ sc.add(new THREE.HemisphereLight(0xada2be,0x352032,.91));
+ // Keep the hairline and shoulders legible against the dark tunnel.
+ const edgeLight=new THREE.DirectionalLight(0x85caff,1.28);
+ edgeLight.position.set(-2,3,4);sc.add(edgeLight);sc.add(edgeLight.target);
  AB.seed=919;const T=abyssTextures();const rock=new THREE.MeshStandardMaterial({color:0x5a4434,map:T.rock,roughness:.95,flatShading:true,side:THREE.BackSide});
  const path=new THREE.CatmullRomCurve3([0,-25,-50,-75,-100,-128].map((z,i)=>new V3(Math.sin(i*1.3)*2.2,4.2,z)));
  const tube=new THREE.TubeGeometry(path,140,6.4,18,false);const P=tube.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const n=Math.sin(x*1.7+z*.37)*.45+Math.sin(y*2.1-z*.53)*.35+(Math.random()-.5)*.5;const c=path.getPointAt(Math.min(1,Math.max(0,-z/128)));const dx=x-c.x,dy=y-c.y,L=Math.hypot(dx,dy)||1;P.setXYZ(i,x+dx/L*n,y+dy/L*n,z)}tube.computeVertexNormals();
@@ -1226,10 +1229,14 @@ function caveTick(t,dt){{const r=performance.now()/1000;CV.c=(CV.c||0)+(CV.lr?Ma
  // camera: every shot keeps moving (a slow drift, a push in, an arc); a new shot glides out of the last one instead of cutting
  const cam2=CV.cam;if(shot!==CV.shot){CV.prevPose=CV.curPose?{p:CV.curPose.p.clone(),l:CV.curPose.l.clone(),fov:CV.curPose.fov}:null;CV.shot=shot;CV.shotT=c}const k=c-CV.shotT;let fov=50,faceLight=0;
  const actor=w=>A.find(a=>a.who===w)||A[0];const P=new V3(),Lk=new V3();
- if(shot==='walk'){const sw=Math.sin(c*.33);P.set(cx+1.9+sw*1.1,2.05+Math.sin(c*.21)*.18,z-7.2+Math.min(k,5)*.16);Lk.set(cx+sw*.25,2.25,z);fov=48}
+ if(shot==='walk'){const sw=Math.sin(c*.33);if(two){
+  // Dolly along the centre line so both characters stay in the same depth plane.
+  P.set(cx,2.32+sw*.09,z-8.72+Math.min(k,5)*.075);
+  Lk.set(cx,2.13,z);fov=48;faceLight=1.1;
+ }else{P.set(cx+1.9+sw*1.1,2.05+Math.sin(c*.21)*.18,z-7.2+Math.min(k,5)*.16);Lk.set(cx+sw*.25,2.25,z);fov=48}}
  else if(shot==='cuS'||shot==='cuZ'){const a=actor(shot==='cuS'?'S':'Z'),fp=faceAt(a),fw=fwdOf(a),rt=new V3(fw.z,0,-fw.x);const d=(a.who==='S'?3.3:2.4)-sstep(0,4,k)*.55,arc=(a.who==='S'?.85:.65)-sstep(0,4,k)*.25;
   P.copy(fp).addScaledVector(fw,d).addScaledVector(rt,arc);P.y+=(a.who==='S'?.32:.22)-sstep(0,4,k)*.08;Lk.set(fp.x,fp.y+(a.who==='S'?.12:.06),fp.z);fov=34;faceLight=1.5}
- else if(shot==='two'){const a0=A[0],a1=A[1]||A[0],m=a0.o.position.clone().lerp(a1.o.position,.5);P.set(m.x+.4+Math.sin(k*.5)*.5,2.5,m.z-5.2+sstep(0,3,k)*.8);Lk.set(m.x,2.4,m.z);fov=42;faceLight=.8}
+ else if(shot==='two'){const a0=A[0],a1=A[1]||A[0],m=a0.o.position.clone().lerp(a1.o.position,.5);P.set(m.x,2.64+.09*Math.sin(k*.5),m.z-7.8+sstep(0,3,k)*.5);Lk.set(m.x,2.72,m.z);fov=43;faceLight=1.35}
  else{const kk=sstep(0,1.6,k),sw=Math.sin(kk*Math.PI);P.set(cx+lerpN(.6,.4,kk)+sw*5.2,lerpN(2.5,1.8,kk)+sw*.8,lerpN(z-5.4,z+6.5,kk));Lk.set(cx,lerpN(2.5,3.4,kk),lerpN(z,z-20,kk));fov=lerpN(48,58,kk)}
  let pose={p:P,l:Lk,fov};if(CV.prevPose){const b=sstep(0,shot==='run'?.5:.95,k);if(b<1)pose=poseMix(CV.prevPose,pose,EZ.io(b))}
  CV.curPose={p:pose.p.clone(),l:pose.l.clone(),fov:pose.fov};cam2.position.copy(pose.p);cam2.lookAt(pose.l);fov=pose.fov;

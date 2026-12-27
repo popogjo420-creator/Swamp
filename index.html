@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MS_BUILD_ID=202612270631 -->
+<!-- MS_BUILD_ID=202612271153 -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Misty Swamp · Swampy Nag HD</title><link rel="preload" href="cover.png" as="image">
@@ -268,7 +268,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 
  // a browser can keep serving an old index.html for a while after an update: read the build stamp at the top of the copy on the server
  // (only the first few KB) and, if it is newer than this page, reload once from a fresh address
- (function(){const V=+'202612270631'.replace(/\D/g,'')||0;if(!V||!/^https?:$/.test(location.protocol))return;
+ (function(){const V=+'202612271153'.replace(/\D/g,'')||0;if(!V||!/^https?:$/.test(location.protocol))return;
   fetch(location.pathname.replace(/[^/]*$/,'')+'index.html?fresh='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-1023'}})
    .then(r=>(r.ok||r.status===206)?r.text():'').then(t=>{const m=String(t).slice(0,1024).match(/MS_BUILD_ID=(\d+)/);const S=m?+m[1]:0;if(!(S>V))return;
     let done='';try{done=sessionStorage.getItem('msw_upd')||''}catch(e){}if(done===String(S))return;try{sessionStorage.setItem('msw_upd',String(S))}catch(e){}
@@ -8827,6 +8827,6 @@ loadSettings();buildBaseTextures();buildWorldTextures();initSettingsUI();applySe
 
 </script>
 <script>/* World 3: The Abyssal Realm, loaded from w3/abyss.js (its model from w3/ty0.js … ty7.js) */
-(function(){var v='hd631',b=(window.MS_ASSET_BASE||'');function go(u,next){var s=document.createElement('script');s.src=u+'?v='+v;s.onerror=function(){s.remove();if(next)next()};document.body.appendChild(s)}go(b+'w3/abyss.js',function(){go(b+'abyss.js')})})();
+(function(){var v='hd1153',b=(window.MS_ASSET_BASE||'');function go(u,next){var s=document.createElement('script');s.src=u+'?v='+v;s.onerror=function(){s.remove();if(next)next()};document.body.appendChild(s)}go(b+'w3/abyss.js',function(){go(b+'abyss.js')})})();
 </script>
 </body></html>
