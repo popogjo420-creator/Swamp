@@ -95,3 +95,47 @@ SwampHD.contacts=function(composer,renderer){
  };
  composer.addPass(pass);
 };
+
+// Mipmapped microstructure in bind space, shared by the cast and cinematic doubles.
+// The three channels hold woven thread, fine grain and a field of hair whorls.
+SwampHD.surface=(()=>{
+ let detail;
+ function fibres(){
+  const N=256,bytes=new Uint8Array(N*N*4);
+  let seed=98;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+   const k=4*(i+N*j),x=i*Math.PI/4,y=j*Math.PI/4;
+   const twist=Math.sin((x+y)*.5);
+   bytes[k]=126+60*Math.cos(x+twist)+46*Math.cos(y-twist)+20*(rand()-.5);
+   bytes[k+1]=rand()*255;
+   const u=x*.5+Math.sin(y*.25),v=y*.5+Math.cos(x*.25);
+   bytes[k+2]=123+68*Math.sin(3*(Math.cos(u)+Math.sin(v)))+47*Math.cos(u-v)+8*rand();
+   bytes[k+3]=255;
+  }
+  const t=new THREE.DataTexture(bytes,N,N,THREE.RGBAFormat);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.generateMipmaps=true;
+  t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;
+  t.needsUpdate=true;return t
+ }
+ return (m,type)=>{
+  const uv=type==='cloth'||type==='fur';
+  const weight={cloth:'.29,.12,.0',leather:'.08,.21,.12',skin:'.0,.09,.025',curl:'.0,.36,1.25',fur:'.0,.31,.19'}[type];
+  m.customProgramCacheKey=()=>'cast2-'+type;
+  m.onBeforeCompile=sh=>{
+   detail=detail||fibres();sh.uniforms.castFibres={value:detail};
+   const decl='varying vec2 castTile;\n';
+   sh.vertexShader=decl+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncastTile='+(uv?'uv*5.0;':'vec2(position.x+.56*position.z,position.y-.43*position.z)*.68;'));
+   sh.fragmentShader=decl+'uniform sampler2D castFibres;\n'+sh.fragmentShader
+    .replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 thread=texture2D(castFibres,castTile).rgb-.5;
+      float fibre=dot(thread,vec3(${weight}));
+      diffuseColor.rgb*=1.+fibre;`)
+    .replace('#include <tonemapping_fragment>',`
+      float edge=1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+      gl_FragColor.rgb+=vec3(.072,.101,.135)*edge*edge*edge*(.6+.4*normal.y)*(1.+fibre);
+      #include <tonemapping_fragment>`);
+  };
+  return m;
+ }
+})();

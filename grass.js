@@ -42,7 +42,7 @@ window.SwampGrass=(()=>{
     const w=W*(wide?[.12,.79,1,0][k]:[1,.88,.56,0][k]);
     for(const side of [-1,1]){
      pos.push(c*d-s*w*side,h,s*d+c*w*side);
-     data.push(t,shade*(side<0?.8:1),wide?1:0);
+     data.push(t,shade*(side<0?.8:1),wide?1:0,side);
     }
     const q=first+k*2;
     if(k<3){indices.push(q,q+1,q+2);if(k<2)indices.push(q+1,q+3,q+2)}
@@ -50,13 +50,14 @@ window.SwampGrass=(()=>{
   }
   base=new T.BufferGeometry();
   base.setAttribute('position',new T.Float32BufferAttribute(pos,3));
-  base.setAttribute('leaf',new T.Float32BufferAttribute(data,3));base.setIndex(indices);
+  base.setAttribute('leaf',new T.Float32BufferAttribute(data,4));base.setIndex(indices);
   mat=new T.ShaderMaterial({
    side:T.DoubleSide,uniforms:{clock:{value:0},reach:{value:54},fogTint:{value:scene.fog.color},density:{value:.005}},
    defines:ash?{CINDER:1}:{},
    vertexShader:`
     attribute vec4 tuft;
-    attribute vec3 leaf;
+    attribute vec4 leaf;
+    varying vec4 vein;
     uniform float clock,reach,density;
     varying vec3 tone;
     varying float mist;
@@ -65,6 +66,7 @@ window.SwampGrass=(()=>{
      float a=tuft.w;
      float scale=.58+.63*fract(a*8.57);
      float d=distance(cameraPosition,tuft.xyz);
+     vein=vec4(leaf.w,t,leaf.z,1.-smoothstep(4.,14.,d));
      scale*=1.-smoothstep(reach*.65,reach,d);
      float v=sin(a),u=cos(a);
      vec3 p=position*scale;
@@ -72,15 +74,19 @@ window.SwampGrass=(()=>{
      float gust=sin(.32*tuft.x+.145*tuft.z-2.2*clock);
      float flutter=sin(a*5.+clock*4.8+position.x*7.);
      float bend=(.29+.245*gust+.052*flutter)*t*t*scale;
-     p.xz+=vec2(.91,.41)*bend;
+     p.xz+=vec2(.91,.41)*bend+vec2(-.41,.91)*flutter*t*t*.056*scale;
      p.y-=.41*bend*bend+.075;
      float patchwork=.5+.5*sin(.48*tuft.x+sin(tuft.z*.8)+tuft.z*.37);
      #ifdef CINDER
       tone=mix(vec3(.018,.007,.014),vec3(.15,.039,.018),t);
       tone+=vec3(1.18,.19,.022)*smoothstep(.66,1.,t)*(.59+.25*gust)*leaf.z;
      #else
-      vec3 tip=mix(vec3(.19,.54,.11),vec3(.68,.74,.18),patchwork);
-      tip=mix(tip,vec3(.11,.55,.29),leaf.z*.78);
+      float wet=1.-smoothstep(-.4,4.5,tuft.y);
+      vec3 tip=mix(vec3(.16,.46,.068),vec3(.63,.69,.18),patchwork);
+      tip=mix(tip,vec3(.055,.41,.22),.6*wet);
+      tip=mix(tip,vec3(.11,.52,.25),leaf.z*.7);
+      // Occasional copper tips in the drier uplands.
+      tip=mix(tip,vec3(.84,.36,.067),smoothstep(.83,.995,fract(a*3.1))*(1.-wet)*t);
       tone=mix(vec3(.012,.047,.023),tip,t*t*.68+t*.32);
       tone+=vec3(.085,.107,.036)*t*max(0.,gust);
      #endif
@@ -88,9 +94,18 @@ window.SwampGrass=(()=>{
      mist=1.-exp(-density*density*d*d);
      gl_Position=projectionMatrix*viewMatrix*vec4(p+tuft.xyz,1.);
     }`,
-   fragmentShader:`uniform vec3 fogTint;varying vec3 tone;varying float mist;
+   fragmentShader:`uniform vec3 fogTint;varying vec3 tone;varying float mist;varying vec4 vein;
     void main(){
-     gl_FragColor=vec4(mix(tone,fogTint,mist),1.);
+     vec3 blade=tone;
+     if(vein.w>.001){
+      float x=abs(vein.x);
+      float midrib=1.-smoothstep(.018,.15,x);
+      float branch=abs(fract(vein.y*6.-x*.66)-.5);
+      float ribs=(1.-smoothstep(.02,.14,branch))*vein.z*(1.-x);
+      float rim=smoothstep(.76,.995,x);
+      blade*=1.+vein.w*(.42*midrib+.23*ribs+.19*rim-.14*vein.x);
+     }
+     gl_FragColor=vec4(mix(blade,fogTint,mist),1.);
      #include <tonemapping_fragment>
      #include <encodings_fragment>
     }`

@@ -1001,8 +1001,8 @@ function courtyardMat(AR){const B=courtyardBake(),Fz=cyFissures(AR*1.25),RT=rock
     'vec4 cyA=texture2D(tCA,cyUV),cyN=texture2D(tCN,cyUV);vec4 cyM=texture2D(tRA,vCP.xz/310.),cyM2=texture2D(tRA,vCP.xz/73.+.37);vec4 cyF=texture2D(tCF,vCP.xz/'+F(2*AR*1.25)+'+.5);\n'+
     'float cyNear=clamp(1.-length(cameraPosition-vCP)/45.,0.,1.);vec2 cyG=cyUV*'+F(CY.TILE/2.7)+';vec4 cyMa=texture2D(tRA,cyG),cyMn=texture2D(tRN,cyG);\n')
    .replace('#include <map_fragment>','{vec3 alb=cyA.rgb*cyA.rgb;alb*=mix(1.,cyMa.r*1.15+.42,cyNear*.8);alb*=(.72+.56*cyM.r)*(.86+.28*cyM2.r);alb=mix(alb,alb*vec3(.5,.3,.25),smoothstep(.55,.85,cyM.r)*.35);alb*=1.-cyF.r*.85;diffuseColor.rgb*=alb*mix(1.,cyN.a,.85);}')
-   .replace('#include <roughnessmap_fragment>','float roughnessFactor=cyA.a;')
-   .replace('#include <normal_fragment_maps>','{vec2 nx=cyN.xy*2.-1.+(cyMn.xy*2.-1.)*cyNear*.55;vec3 nt=vec3(nx,sqrt(max(0.,1.-dot(nx,nx))));vec3 nw=normalize(vec3(nt.x,nt.z,nt.y));normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(cyA.a+(cyMa.r-.48)*.22*cyNear,.34,.98);')
+   .replace('#include <normal_fragment_maps>','{vec2 nx=cyN.xy*2.-1.+(cyMn.xy*2.-1.)*cyNear*.66;vec3 nt=vec3(nx,sqrt(max(0.,1.-dot(nx,nx))));vec3 nw=normalize(vec3(nt.x,nt.z,nt.y));normal=normalize((viewMatrix*vec4(nw,0.)).xyz);}')
    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float pul=.7+.3*sin(uRT*1.7+vCP.x*.05+vCP.z*.04);totalEmissiveRadiance+=(vec3(1.,.26,.04)*cyF.r*1.1+vec3(.9,.18,.03)*cyF.g*.42)*pul;}')};
  m.customProgramCacheKey=()=>'w3court2'+(pom?'p':'');stoneLight(m,true);return m}
 // ---- the island sheds: pebbles and grit fall from its belly and the tips of its spires, drops of lava fall burning from its veins, and every few
@@ -1114,7 +1114,35 @@ W3.enter=function(fromNet){if(W3.on)return;try{normalForm()}catch(e){}W3.on=true
 
 // ---------------------------------------------------------------- THE CAVE: a narrow, lit tunnel with light at the end
 const CV={};
-function buildCave(){if(CV.scene)return;const sc=new THREE.Scene();sc.fog=new THREE.FogExp2(0x1a0e08,.018);sc.background=new THREE.Color(0x060403);sc.environment=S.environment;
+// The cave uses the same rock detail as the courtyard, at human scale.
+function caveStone(m,wet){
+ const relief=rockTex().n;
+ m.normalMap=relief;
+ m.normalScale.setScalar(wet?.36:.54);
+ m.roughness=wet?.63:.82;
+ m.onBeforeCompile=sh=>{
+   sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>',
+    '#include <roughnessmap_fragment>\n{float grain=texture2D(normalMap,vUv).b;roughnessFactor=clamp(roughnessFactor-.18+.72*(1.-grain),.29,.96);}');
+ };
+}
+function caveGate(){
+ return new THREE.ShaderMaterial({
+   uniforms:{uT:{value:0},rush:{value:0}},
+   vertexShader:'varying vec2 uvGate;void main(){uvGate=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+   fragmentShader:[
+    'uniform float uT,rush;varying vec2 uvGate;',
+    'void main(){vec2 p=2.*uvGate-1.;float r=length(p);float a=atan(p.y,p.x);',
+    'float ring=abs(r-.52-.02*sin(a*8.+uT));',
+    'float beam=pow(max(0.,cos(a*24.+uT*.66)),8.);',
+    'float wake=sin(r*35.-uT*3.+sin(a*5.+r*7.));',
+    'vec3 col=mix(vec3(.12,.08,.44),vec3(.32,.88,1.),1.-smoothstep(.26,.77,r));',
+    'col+=vec3(.84,.59,1.)*(exp(-ring*49.)+.22*beam+.12*wake);',
+    'col=mix(col,vec3(1.,.97,.92),1.-smoothstep(.12,.52,r));',
+    'gl_FragColor=vec4(mix(col,vec3(1.),rush*.62),1.);',
+    '#include <encodings_fragment>','}'].join('\n')
+ });
+}
+function buildCave(){if(CV.scene)return;const sc=new THREE.Scene();sc.fog=new THREE.FogExp2(0x191735,.016);sc.background=new THREE.Color(0x060403);sc.environment=S.environment;
  const dl=new THREE.DirectionalLight(0xffd8b0,.55);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});dl.position.set(4,18,6);sc.add(dl);sc.add(dl.target);CV.dl=dl;
  sc.add(new THREE.HemisphereLight(0xada2be,0x352032,.91));
  // Keep the hairline and shoulders legible against the dark tunnel.
@@ -1123,14 +1151,27 @@ function buildCave(){if(CV.scene)return;const sc=new THREE.Scene();sc.fog=new TH
  AB.seed=919;const T=abyssTextures();const rock=new THREE.MeshStandardMaterial({color:0x5a4434,map:T.rock,roughness:.95,flatShading:true,side:THREE.BackSide});
  const path=new THREE.CatmullRomCurve3([0,-25,-50,-75,-100,-128].map((z,i)=>new V3(Math.sin(i*1.3)*2.2,4.2,z)));
  const tube=new THREE.TubeGeometry(path,140,6.4,18,false);const P=tube.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i);const n=Math.sin(x*1.7+z*.37)*.45+Math.sin(y*2.1-z*.53)*.35+(Math.random()-.5)*.5;const c=path.getPointAt(Math.min(1,Math.max(0,-z/128)));const dx=x-c.x,dy=y-c.y,L=Math.hypot(dx,dy)||1;P.setXYZ(i,x+dx/L*n,y+dy/L*n,z)}tube.computeVertexNormals();
+ // Repeat around the circumference and down the tunnel. Close the seam
+ // after displacement so the backdrop never leaks through a slit.
+ const uv=tube.attributes.uv;
+ for(let i=0;i<P.count;i++){
+   uv.setXY(i,uv.getX(i)*18,uv.getY(i)*6);
+   if(i%19===18)P.copyAt(i,P,i-18);
+ }
+ tube.computeVertexNormals();caveStone(rock,false);
  const tm=new THREE.Mesh(tube,rock);tm.receiveShadow=true;sc.add(tm);
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(10,140,4,70),new THREE.MeshStandardMaterial({color:0x4a3828,map:T.rock,roughness:.97}));fl.rotation.x=-Math.PI/2;fl.position.set(0,0,-64);fl.receiveShadow=true;sc.add(fl);
+ const floorUV=fl.geometry.attributes.uv;
+ for(let i=0;i<floorUV.count;i++)floorUV.setXY(i,floorUV.getX(i)*1.6,floorUV.getY(i)*22.4);
+ caveStone(fl.material,true);
  const stone=new THREE.MeshStandardMaterial({color:0x4a3a30,map:T.rock,roughness:.92,flatShading:true});
  for(let i=0;i<46;i++){const z=-4-Math.random()*118,c=path.getPointAt(Math.min(1,-z/128));const side=Math.random()<.5?-1:1;
   if(i%3===0){const s=new THREE.Mesh(new THREE.ConeGeometry(sr(.25,.6),sr(1.2,3.5),6),stone);s.position.set(c.x+sr(-3,3),9.2+sr(-.6,.4),z);s.rotation.x=Math.PI;sc.add(s)}
   else{const b=new THREE.Mesh(new THREE.DodecahedronGeometry(sr(.5,1.4),0),stone);b.position.set(c.x+side*sr(3.6,4.8),sr(.2,.8),z);b.castShadow=true;sc.add(b)}}
  // violet crystals along the walls: the Abyss is close
- const cry=new THREE.MeshStandardMaterial({color:0x6a2ab0,emissive:0x7a2aff,emissiveIntensity:1.4,roughness:.25,metalness:.1,flatShading:true});
+ const cry=new THREE.MeshStandardMaterial({color:0x6337bf,emissive:0x230d49,emissiveIntensity:.78,roughness:.19,metalness:.3,flatShading:true});
+ rimGlow(cry,0x69eaff,2.4,.73);
+ CV.crystal=cry;
  for(let i=0;i<22;i++){const z=-20-Math.random()*100,c=path.getPointAt(Math.min(1,-z/128));const side=Math.random()<.5?-1:1;const cl=new THREE.Group();cl.position.set(c.x+side*sr(3.8,4.6),sr(.2,3),z);cl.rotation.z=-side*sr(.4,.9);sc.add(cl);
   for(let k=0;k<4;k++){const m=new THREE.Mesh(new THREE.OctahedronGeometry(sr(.25,.6),0),cry);m.scale.y=sr(2,3.4);m.position.set(sr(-.4,.4),sr(0,.6),sr(-.4,.4));m.rotation.set(sr(-.4,.4),sr(0,3),sr(-.4,.4));cl.add(m)}}
  // torches every few steps
@@ -1139,7 +1180,7 @@ function buildCave(){if(CV.scene)return;const sc=new THREE.Scene();sc.fog=new TH
   const f=new THREE.Group();f.position.set(x-side*.5,4.1,z);sc.add(f);for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.ConeGeometry(.28-k*.07,.9-k*.18,8),new THREE.MeshBasicMaterial({color:[0xff5a10,0xffa02a,0xfff0a0][k],transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));m.position.y=.35+k*.06;f.add(m)}CV.flames.push(f);
   const L=new THREE.PointLight(0xffa050,2.4,24,1.6);L.position.set(x-side*1.2,4.2,z);sc.add(L)}
  // the light at the end
- const ex=new THREE.Mesh(new THREE.CircleGeometry(7.5,40),new THREE.MeshBasicMaterial({color:0xfff4ff,toneMapped:false}));ex.position.set(path.getPointAt(1).x,4,-127);sc.add(ex);CV.exit=ex;
+ const ex=new THREE.Mesh(new THREE.CircleGeometry(7.5,40),caveGate());ex.position.set(path.getPointAt(1).x,4,-127);sc.add(ex);CV.exit=ex;
  for(let k=0;k<6;k++){const sh=new THREE.Mesh(new THREE.ConeGeometry(sr(1.4,2.6),sr(26,40),12,1,true),new THREE.MeshBasicMaterial({color:0xf0dcff,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));sh.rotation.x=-Math.PI/2;sh.position.set(ex.position.x+sr(-3,3),4+sr(-2,2),-112+sr(-4,4));sc.add(sh)}
  const XL=new THREE.PointLight(0xe8d8ff,2.5,60,1.2);XL.position.set(ex.position.x,4,-118);sc.add(XL);CV.exitL=XL;
  {const n=400,pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=sr(-4,4);pos[i*3+1]=sr(.3,8);pos[i*3+2]=-Math.random()*128}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));const pm=new THREE.Points(g,new THREE.PointsMaterial({size:.08,color:0xffe0b0,transparent:true,opacity:.6,depthWrite:false}));sc.add(pm)}
@@ -1225,6 +1266,9 @@ function caveTick(t,dt){{const r=performance.now()/1000;CV.c=(CV.c||0)+(CV.lr?Ma
  CV.dust=CV.dust.filter(d=>{d.v-=9.8*dt;d.m.position.y+=d.v*dt;d.m.rotation.x+=dt*5;if(d.m.position.y<.05||c-d.t0>3){CV.scene.remove(d.m);d.m.geometry.dispose();return false}return true});
  CV.flames.forEach((f,i)=>f.children.forEach((m,k)=>m.scale.set(1+Math.sin(t*14+k+i)*.15,1+Math.sin(t*11+k*2+i)*.25,1)));
  const runK=CV.mode==='run'?Math.min(1,(c-S.find(b=>b.ev==='run').t)/2.6):0;CV.exitL.intensity=2.5+runK*10;CV.exit.scale.setScalar(1+runK*.6);
+ CV.exit.material.uniforms.uT.value=c;
+ CV.exit.material.uniforms.rush.value=runK;
+ CV.crystal.emissiveIntensity=.82+.23*Math.sin(c*1.58)+runK*.65;
  CV.dl.position.set(cx+4,18,z+6);CV.dl.target.position.set(cx,0,z);CV.dl.target.updateMatrixWorld();R.shadowMap.needsUpdate=!(frame&1);
  // camera: every shot keeps moving (a slow drift, a push in, an arc); a new shot glides out of the last one instead of cutting
  const cam2=CV.cam;if(shot!==CV.shot){CV.prevPose=CV.curPose?{p:CV.curPose.p.clone(),l:CV.curPose.l.clone(),fov:CV.curPose.fov}:null;CV.shot=shot;CV.shotT=c}const k=c-CV.shotT;let fov=50,faceLight=0;

@@ -359,6 +359,46 @@ window.LandscapeHD = (() => {
     backdrop.add(points);
   }
 
+  // Mix low-frequency colour variation with small deposits, reusing the sky's
+  // tile so this needs neither another texture nor a second ground draw.
+  function deposits(material,id){
+    if(!material?.isMeshStandardMaterial || patched.has(material))return;
+    patched.add(material);
+    const prior=material.onBeforeCompile;
+    const cache=material.customProgramCacheKey()+'-deposits'+id;
+    material.customProgramCacheKey=()=>cache;
+    material.onBeforeCompile=(sh,r)=>{
+      prior.call(material,sh,r);
+      if(!sh.fragmentShader.includes('varying vec3 aSurface;'))return;
+      sh.uniforms.hdCloud=weather;
+      const local=[
+        '',
+        `float damp=1.-smoothstep(-.8,4.5,aSurface.y);
+         float moss=smoothstep(.45,.72,deposit.r*.51+fine.g*.29+deposit.b*.2);
+         diffuseColor.rgb*=mix(vec3(1.06,.95,.84),vec3(.51,1.07,.83),moss);
+         diffuseColor.rgb*=1.-.25*damp;
+         diffuseColor.rgb*=.78+.31*smoothstep(.23,.78,texture2D(hdCloud,st*.003-vec2(.91,.41)*astraTime*.0018).r);`,
+        `float basalt=smoothstep(.28,.74,deposit.g*.7+fine.b*.3);
+         diffuseColor.rgb*=mix(vec3(.58,.58,.74),vec3(1.24,.99,.83),basalt);
+         float ore=smoothstep(.67,.84,fine.a)*smoothstep(.59,.8,deposit.r);
+         diffuseColor.rgb+=vec3(.29,.094,.021)*ore;`,
+        `float patina=smoothstep(.36,.7,deposit.g*.61+fine.r*.39);
+         diffuseColor.rgb*=mix(vec3(.7,.9,1.16),vec3(1.12,.84,.71),patina);
+         diffuseColor.rgb+=vec3(.035,.084,.13)*smoothstep(.8,.96,fine.b)*patina;`
+      ][id];
+      sh.fragmentShader='uniform sampler2D hdCloud;\n'+sh.fragmentShader.replace('#include <map_fragment>',`
+        #include <map_fragment>
+        {
+          vec2 st=aSurface.xz+aSurface.y*vec2(.22,-.31);
+          vec4 deposit=texture2D(hdCloud,st*.015);
+          vec4 fine=texture2D(hdCloud,st*.43+deposit.rg*.032);
+          diffuseColor.rgb*=.79+dot(fine.ba,vec2(.26,.16));
+          ${local}
+        }`);
+    };
+    material.needsUpdate=true;
+  }
+
   function dispose() {
     if(!backdrop)return;
     if(backdrop.parent)backdrop.parent.remove(backdrop);
@@ -371,6 +411,11 @@ window.LandscapeHD = (() => {
     time.value=t;
     if(sceneID!==id || (ground&&!ground.parent))dispose();
     sceneID=id;
+    if(id===3){
+      const floor=window.W3?._dbg?.AB?.ground;
+      if(floor&&weather.value)deposits(floor.material,3);
+      return;
+    }
     if(id!==1 && id!==2)return;
     if(id===1 && typeof KEEP!=='undefined' && KEEP.model) {
       door.value=KEEP.door.a/1.45;
@@ -385,6 +430,7 @@ window.LandscapeHD = (() => {
     if(!ground)return;
     if(!weather.value)weather.value=weatherMap();
     const low=typeof GFX==='function' && GFX().q==='low';
+    if(!low)deposits(ground.material,id);
     const rnd=series((typeof seed==='number'?seed:0)^0x94fd64);
     backdrop=new T.Group();
     backdrop.name='Astra • landscape';

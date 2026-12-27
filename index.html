@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MS_BUILD_ID=202612271235 -->
+<!-- MS_BUILD_ID=202612271318 -->
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Misty Swamp · Swampy Nag HD</title><link rel="preload" href="cover.png" as="image">
@@ -259,7 +259,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 @keyframes tsPress{from{opacity:.35;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}
 @media (prefers-reduced-motion:reduce){#tseq .tslogo,#tseq .tsbg{animation-iteration-count:1}}
 </style>
-<link rel="stylesheet" href="hd.css"><script>/* Misty Swamp: multiplayer on Cloudflare.
+<link rel="stylesheet" href="hd.css"><link rel="stylesheet" href="menus.css?v=detail2"><script defer src="portraits.js?v=detail2"></script><script>/* Misty Swamp: multiplayer on Cloudflare.
    The browser connects directly to the existing Cloudflare lobby. */
 
 
@@ -268,7 +268,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 
  // a browser can keep serving an old index.html for a while after an update: read the build stamp at the top of the copy on the server
  // (only the first few KB) and, if it is newer than this page, reload once from a fresh address
- (function(){const V=+'202612271235'.replace(/\D/g,'')||0;if(!V||!/^https?:$/.test(location.protocol))return;
+ (function(){const V=+'202612271318'.replace(/\D/g,'')||0;if(!V||!/^https?:$/.test(location.protocol))return;
   fetch(location.pathname.replace(/[^/]*$/,'')+'index.html?fresh='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-1023'}})
    .then(r=>(r.ok||r.status===206)?r.text():'').then(t=>{const m=String(t).slice(0,1024).match(/MS_BUILD_ID=(\d+)/);const S=m?+m[1]:0;if(!(S>V))return;
     let done='';try{done=sessionStorage.getItem('msw_upd')||''}catch(e){}if(done===String(S))return;try{sessionStorage.setItem('msw_upd',String(S))}catch(e){}
@@ -430,7 +430,7 @@ input[type=range]{accent-color:var(--gold)}input[type=checkbox]{width:20px;heigh
 <div id="joy"><div id="knob"></div></div>
 <canvas id="map" width="140" height="140"></canvas>
 <div id="load">Generating swamp…</div>
-<script src="vendor/three.min.js"></script><script src="astra.js"></script><script src="hd.js"></script><script src="landscape-hd.js"></script><script src="grass.js?v=wind1"></script><script src="water-hd.js?v=wind1"></script><script src="realm-wind.js?v=wind1"></script><script src="weather.js?v=wind1"></script>
+<script src="vendor/three.min.js"></script><script src="astra.js?v=detail2"></script><script src="hd.js?v=detail2"></script><script src="atlas.js?v=detail2"></script><script src="landscape-hd.js?v=detail2"></script><script src="grass.js?v=detail2"></script><script src="water-hd.js?v=wind1"></script><script src="realm-wind.js?v=wind1"></script><script src="weather.js?v=wind1"></script>
 <script src="vendor/Sky.js"></script>
 <script src="vendor/Water.js"></script>
 <script src="vendor/CopyShader.js"></script>
@@ -1811,7 +1811,7 @@ function createChibi(THREE,A){
  if(!K.geo){K.geo=decodeCompact(THREE,A.hdr,A.ab);K.cols=MSRig.vertexColours(A.img,K.geo.attributes.uv);
   const map=new THREE.Texture(A.img);map.encoding=THREE.sRGBEncoding;map.flipY=true;map.anisotropy=4;map.needsUpdate=true;
   const nmap=new THREE.Texture(A.nimg);nmap.flipY=true;nmap.needsUpdate=true;
-  K.mat=new THREE.MeshStandardMaterial({map,normalMap:nmap,normalScale:new THREE.Vector2(.8,.8),roughness:.62,metalness:0,skinning:true})}
+  K.mat=new THREE.MeshStandardMaterial({map,normalMap:nmap,normalScale:new THREE.Vector2(.8,.8),roughness:.62,metalness:0,skinning:true});SwampHD.surface(K.mat,"cloth")}
  const geo=K.geo,mat=K.mat;
  const rig=MSRig.buildRig(THREE,geo,ChibiRig,K.cols);
  const mesh=new THREE.SkinnedMesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
@@ -1931,7 +1931,7 @@ function createBadger(THREE,A){const K=A.cache||(A.cache={});   // one decoded b
  const rig=MSRig.buildRig(THREE,geo,BadgerRig,cols);
  if(!K.bmat){const map=new THREE.Texture(A.img);map.encoding=THREE.sRGBEncoding;map.anisotropy=4;map.needsUpdate=true;
  const nmap=new THREE.Texture(A.nimg);nmap.needsUpdate=true;
- K.bmat=new THREE.MeshStandardMaterial({map,normalMap:nmap,normalScale:new THREE.Vector2(1,1),roughness:.78,metalness:0,skinning:true})}const mat=K.bmat;
+ K.bmat=new THREE.MeshStandardMaterial({map,normalMap:nmap,normalScale:new THREE.Vector2(1,1),roughness:.78,metalness:0,skinning:true});SwampHD.surface(K.bmat,"fur")}const mat=K.bmat;
  const mesh=new THREE.SkinnedMesh(geo,mat);mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
  mesh.add(rig.root);mesh.bind(new THREE.Skeleton(rig.bones));
  const group=new THREE.Group();group.add(mesh);mesh.scale.setScalar(A.height||1);
@@ -2012,7 +2012,7 @@ function createP2(THREE,A){
   const tex=(im,srgb)=>{const t=new THREE.Texture(im);t.flipY=false;if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=8;t.needsUpdate=true;return t};
   const rm=A.rimg?tex(A.rimg):null;
   K.mat=new THREE.MeshStandardMaterial({map:tex(A.img,true),normalMap:tex(A.nimg),normalScale:new THREE.Vector2(1,-1),roughnessMap:rm,metalnessMap:rm,roughness:1,metalness:rm?1:0,skinning:true});
-  if(!rm)K.mat.roughness=.5}
+  if(!rm)K.mat.roughness=.5;SwampHD.surface(K.mat,"cloth")}
  const bones=[],B={},AT={};
  RIG.bones.forEach(b=>{const bone=new THREE.Bone();bone.name=b.n;B[b.n]=bone;AT[b.n]=new THREE.Vector3(b.at[0],b.at[1],b.at[2]);bones.push(bone)});
  RIG.bones.forEach(b=>{const me=B[b.n];if(b.p){B[b.p].add(me);me.position.copy(AT[b.n]).sub(AT[b.p])}else me.position.copy(AT[b.n])});
@@ -3574,9 +3574,9 @@ const RIG={};
 function limbMesh(fn,mn,mx,h,col,outline){const geo=nets(fn,mn,mx,h,col,true);const grp=new THREE.Group();const m=new THREE.Mesh(geo,col?new THREE.MeshLambertMaterial({vertexColors:true}):Ml(0x995b36));m.castShadow=true;grp.add(m);
  const g2=geo.clone(),p=g2.attributes.position,n=g2.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*outline,p.getY(i)+n.getY(i)*outline,p.getZ(i)+n.getZ(i)*outline);grp.add(new THREE.Mesh(g2,new THREE.MeshBasicMaterial({color:0x1a1210,side:THREE.BackSide})));return grp}
 function assemble(){
- FACE.body=addMesh(nets(bodyD,[-1.9,.6,-1.05],[1.9,5.4,1.45],.036,skinCol,true),new THREE.MeshLambertMaterial({vertexColors:true}),.022);
- AFROM=addMesh(nets(afroD,[-3.0,HY-1.9,-2.9],[3.0,HY+3.0,.9],.07,null,true),Ml(0x0a0806),.022);
- addMesh(nets(pantsD,[-1.3,.5,-1.0],[1.3,1.6,1.0],.032,pantsCol,true),new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x777777}),.02);
+ FACE.body=addMesh(nets(bodyD,[-1.9,.6,-1.05],[1.9,5.4,1.45],.036,skinCol,true),SwampHD.surface(new THREE.MeshPhongMaterial({vertexColors:true,shininess:28,specular:0x130e09}),"skin"),.022);
+ AFROM=addMesh(nets(afroD,[-3.0,HY-1.9,-2.9],[3.0,HY+3.0,.9],.07,null,true),SwampHD.surface(new THREE.MeshPhongMaterial({color:0x19100c,shininess:14,specular:0x18120e}),"curl"),.022);
+ addMesh(nets(pantsD,[-1.3,.5,-1.0],[1.3,1.6,1.0],.032,pantsCol,true),SwampHD.surface(new THREE.MeshPhongMaterial({vertexColors:true,shininess:48,specular:0x65594c}),"leather"),.02);
  // articulated limbs: one of each built, the other side mirrored
  const up=limbMesh(upperD,[-.6,-1.2,-.6],[.6,.55,.6],.03,null,.02),fo=limbMesh(foreD,[-.8,-2.55,-.75],[.8,.45,.8],.026,foreCol,.016),lg=limbMesh(legD,[-.55,-1.18,-.65],[.6,.4,1.45],.028,legCol,.016);
  const fo2=limbMesh(foreD2,[-.8,-2.1,-.75],[.8,.45,1.6],.026,foreCol2,.016);FO=fo;FO2=fo2;
@@ -8695,7 +8695,7 @@ KEEP.tick(t,dt);KEEP.camTick(dt);const BC=bossCam&&boss&&boss.hp>0;if(bossCam&&b
  if(fpCam&&!BC){hero.visible=false;heroYaw=camYaw+Math.PI;const ey=hero.position.y+(gogo?4.6:2.3)*sizeMul(),ex=hero.position.x,ez=hero.position.z;cam.position.set(ex+(rnd()-.5)*sk*1.6,ey+(rnd()-.5)*sk*1.2,ez+(rnd()-.5)*sk*1.6);cam.lookAt(ex-Math.sin(camYaw)*Math.cos(fpPit),ey-Math.sin(fpPit),ez-Math.cos(camYaw)*Math.cos(fpPit))}
  for(let i=0;i<WIND.length;i++)WIND[i].uTime.value=t;perfTick(dt);
  sun.position.copy(hero.position).addScaledVector(SUN_DIR,150);sun.target.position.copy(hero.position);sun.target.updateMatrixWorld();R.shadowMap.needsUpdate=SET.quality==='ultra'||!(frame&1);
- if(frame%4===0)updateMap();
+ if(window.SwampAtlas)SwampAtlas.draw();else if(frame%4===0)updateMap();
  sayTick(t);
  renderFrame()}
 
@@ -8829,6 +8829,6 @@ loadSettings();buildBaseTextures();buildWorldTextures();initSettingsUI();applySe
 
 </script>
 <script>/* World 3: The Abyssal Realm, loaded from w3/abyss.js (its model from w3/ty0.js … ty7.js) */
-(function(){var v='hd1153',b=(window.MS_ASSET_BASE||'');function go(u,next){var s=document.createElement('script');s.src=u+'?v='+v;s.onerror=function(){s.remove();if(next)next()};document.body.appendChild(s)}go(b+'w3/abyss.js',function(){go(b+'abyss.js')})})();
+(function(){var v='detail2',b=(window.MS_ASSET_BASE||'');function go(u,next){var s=document.createElement('script');s.src=u+'?v='+v;s.onerror=function(){s.remove();if(next)next()};document.body.appendChild(s)}go(b+'w3/abyss.js',function(){go(b+'abyss.js')})})();
 </script>
 </body></html>

@@ -313,6 +313,80 @@ window.Astra=(()=>{
  }
  // Read animation timestamps only. A network snapshot and a local attack produce
  // the same effect, without broadcasting particles or changing ability cooldowns.
+ // Accent geometry follows equipped weapon transforms, including a friend's
+ // loadout. Hidden character variants never leave floating glints behind.
+ const dressed=new WeakSet(),tip=new V(),base=new V();
+ function dress(g){
+  if(dressed.has(g))return;
+  dressed.add(g);
+  g.traverse(o=>{
+   const m=o.material;
+   if(!m||m.transparent||m.side===T.BackSide||!m.color)return;
+   switch(m.color.getHex()){
+    case 0xd9a425:
+     if(m.isMeshPhongMaterial){m.shininess=78;m.specular.setHex(0xffedb2);m.emissive.setHex(0x200e02)}
+     break;
+    case 0x2b2b30:
+     if(m.isMeshStandardMaterial){m.color.setHex(0x29384a);m.roughness=.31;m.metalness=.79}
+     break;
+    case 0x8a4f24:
+     if(m.isMeshStandardMaterial){m.color.setHex(0xab582a);m.roughness=.43}
+     break;
+    case 0x3aa346:
+     if(m.isMeshPhongMaterial){m.color.setHex(0x29ad6e);m.shininess=72;m.specular.setHex(0xa0ffdf)}
+     break;
+    case 0xf0506e:
+     if(m.isMeshPhongMaterial){m.shininess=85;m.emissive.setHex(0x390512)}
+     break;
+   }
+  });
+ }
+ function gear(api,now,charge,shotAge){
+  if(!api)return;
+  const g=api.BB?.visible?api.BB:api.LN?.visible?api.LN:api.AK?.visible?api.AK:null;
+  if(!g)return;
+  for(let n=g;n;n=n.parent)if(!n.visible)return;
+  dress(g);
+  const rifle=g===api.AK;
+  if(rifle&&!(shotAge>=0&&shotAge<.082))return;
+  g.updateWorldMatrix(true,false);
+  const M=g.matrixWorld,s=tip.setFromMatrixColumn(M,0).length();
+  if(s<.01)return;
+  ax.setFromMatrixColumn(M,0).normalize();ay.setFromMatrixColumn(M,1).normalize();
+  if(g===api.BB){
+   const beat=Math.max(0,sin(now*8.4))**6;
+   for(let i=-1;i<=1;i+=2){
+    tip.set(.72*i,-.05,.395).applyMatrix4(M);
+    arc(tip.x,tip.y,tip.z,ax,ay,s*(.27+beat*.058),.14,i<0?0xff748b:0x5affed,.48+beat*.63,2);
+    flare(tip.x,tip.y,tip.z,s*.25,0xffc75a,.35+.6*beat);
+   }
+   if(!low)for(let i=-3;i<=3;i++){
+    base.set(i*.063,.115,.349).applyMatrix4(M);
+    tip.set(i*.063,.157+.134*Math.abs(sin(now*8.4+i*1.41)),.349).applyMatrix4(M);
+    stroke(base.x,base.y,base.z,tip.x,tip.y,tip.z,.032*s,.032*s,i%2?0xffb634:0x7affdc,.88);
+   }
+  }else if(rifle){
+   if(!g.userData.muzzle)return;
+   base.copy(g.userData.muzzle).applyMatrix4(M);
+   const k=1-shotAge/.082;
+   flare(base.x,base.y,base.z,.69*s,0xffcb71,k*.91,1.2);
+   for(let i=0;i<4;i++){
+    const a=i*PI*.5+now*3;
+    tip.copy(g.userData.muzzle);tip.z+=.21+.68*k;
+    tip.x+=.18*cos(a);tip.y+=.18*sin(a);tip.applyMatrix4(M);
+    stroke(base.x,base.y,base.z,tip.x,tip.y,tip.z,.15*s,.008*s,0xff9a38,k);
+   }
+  }else{
+   tip.set(0,.5,.57).applyMatrix4(M);
+   flare(tip.x,tip.y,tip.z,s*.18,0x60ebff,.56,.7);
+   tip.set(0,0,2.024).applyMatrix4(M);
+   arc(tip.x,tip.y,tip.z,ax,ay,.461*s,.092,0x64ffd5,.39+charge*.86,2);
+   if(charge>.03){
+    flare(tip.x,tip.y,tip.z,s*.92,0xff477c,charge,.44);
+    arc(tip.x,tip.y,tip.z,ax,ay,s*(.7-.33*charge),.102,0xffdf86,charge,3);
+   }
+  }
+ }
  function characters(t,cam,duel){
   if(typeof clk==='undefined')return;
   const now=clk.elapsedTime;
@@ -320,6 +394,7 @@ window.Astra=(()=>{
    const h=hero.position;
    const keys=duel?.on?duel:typeof KBM!=='undefined'?KBM:null;
    if(keys){
+    if(!duel?.on&&typeof charApi!=="undefined")gear(charApi,now,keys.chargeOn?clamp(keys.charge||0):0,typeof L2!=="undefined"?now-L2.lastShot:Infinity);
     dodge(hero,h,now-keys.dodgeT,t,now-keys.perfectT<.4);
     if(keys.chargeOn&&keys.charge>.05){
      const c=clamp(keys.charge);
@@ -328,7 +403,8 @@ window.Astra=(()=>{
    }
   }
   if(typeof MP!=='undefined'&&MP.on)for(const k in MP.players){
-   const p=MP.players[k];if(p?.g?.visible&&p.rollT!=null)dodge(p,p.g.position,now-p.rollT,t,false);
+   const p=MP.players[k];if(!low&&!duel?.on&&p?.g?.visible&&p.g.position.distanceToSquared(cam.position)<1600)gear(p.api,now,0,Infinity);
+   if(p?.g?.visible&&p.rollT!=null)dodge(p,p.g.position,now-p.rollT,t,false);
   }
   if(typeof enemies!=='undefined')for(const e of enemies){
    if(!e||!e.g||!e.g.visible||e.hp<=0||e.kind==='toast')continue;
@@ -416,5 +492,6 @@ Astra.surface=function(m,id){
   gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
  };
 };
+
 
 
